@@ -339,39 +339,37 @@ public class EventLog {
      * @param value A value to log
      * @return The number of bytes written
      */
-    public static native int writeEvent(int tag, int value);
+    // droidless (from ArrowOS): skip event writes on non-debuggable builds.
+    // EventLog writes are measured at ~0.01% CPU in SystemUI/Settings on
+    // userdebug; production images have no consumer for these events.
+    private static final boolean ENABLED = android.os.SystemProperties.getBoolean(
+            "ro.debuggable", false);
 
-    /**
-     * Record an event log message.
-     * @param tag The event type tag code
-     * @param value A value to log
-     * @return The number of bytes written
-     */
-    public static native int writeEvent(int tag, long value);
+    private static native int nativeWriteEvent(int tag, int value);
+    private static native int nativeWriteEvent(int tag, long value);
+    private static native int nativeWriteEvent(int tag, float value);
+    private static native int nativeWriteEvent(int tag, String str);
+    private static native int nativeWriteEvent(int tag, Object... list);
 
-    /**
-     * Record an event log message.
-     * @param tag The event type tag code
-     * @param value A value to log
-     * @return The number of bytes written
-     */
-    public static native int writeEvent(int tag, float value);
+    public static int writeEvent(int tag, int value) {
+        return ENABLED ? nativeWriteEvent(tag, value) : 0;
+    }
 
-    /**
-     * Record an event log message.
-     * @param tag The event type tag code
-     * @param str A value to log
-     * @return The number of bytes written
-     */
-    public static native int writeEvent(int tag, String str);
+    public static int writeEvent(int tag, long value) {
+        return ENABLED ? nativeWriteEvent(tag, value) : 0;
+    }
 
-    /**
-     * Record an event log message.
-     * @param tag The event type tag code
-     * @param list A list of values to log
-     * @return The number of bytes written
-     */
-    public static native int writeEvent(int tag, Object... list);
+    public static int writeEvent(int tag, float value) {
+        return ENABLED ? nativeWriteEvent(tag, value) : 0;
+    }
+
+    public static int writeEvent(int tag, String str) {
+        return ENABLED ? nativeWriteEvent(tag, str) : 0;
+    }
+
+    public static int writeEvent(int tag, Object... list) {
+        return ENABLED ? nativeWriteEvent(tag, list) : 0;
+    }
 
     /**
      * Read events from the log, filtered by type.
