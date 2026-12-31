@@ -30,6 +30,10 @@ public class NetworkWatchlistInstallReceiver extends ConfigUpdateInstallReceiver
 
     @Override
     protected void postInstall(Context context, Intent intent) {
+        if (!context.getResources().getBoolean(
+                com.android.internal.R.bool.config_droidless_enable_network_watchlist)) {
+            return;
+        }
         try {
             context.getSystemService(NetworkWatchlistManager.class).reloadWatchlist();
         } catch (Exception e) {

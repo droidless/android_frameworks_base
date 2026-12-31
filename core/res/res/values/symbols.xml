@@ -5526,4 +5526,17 @@
   <java-symbol type="drawable" name="ic_zen_mode_type_theater" />
   <java-symbol type="drawable" name="ic_zen_mode_type_unknown" />
 
+
+    <!-- Droidless: static product policy shared by zygote and SystemServer. -->
+  <java-symbol type="bool" name="config_droidless_enable_adservices" />
+  <java-symbol type="bool" name="config_droidless_enable_on_device_personalization" />
+  <java-symbol type="bool" name="config_droidless_enable_healthconnect" />
+  <java-symbol type="bool" name="config_droidless_enable_on_device_intelligence" />
+  <java-symbol type="bool" name="config_droidless_enable_wearable_sensing" />
+  <java-symbol type="bool" name="config_droidless_enable_game_manager" />
+  <java-symbol type="bool" name="config_droidless_enable_dynamic_system" />
+  <java-symbol type="bool" name="config_droidless_enable_speech" />
+  <java-symbol type="bool" name="config_droidless_enable_background_install_control" />
+  <java-symbol type="bool" name="config_droidless_enable_telemetry_services" />
+  <java-symbol type="bool" name="config_droidless_enable_network_watchlist" />
 </resources>

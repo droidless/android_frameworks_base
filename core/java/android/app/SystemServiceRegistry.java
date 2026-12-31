@@ -1162,16 +1162,19 @@ public final class SystemServiceRegistry {
                 return new OverlayManager(ctx, IOverlayManager.Stub.asInterface(b));
             }});
 
-        registerService(Context.NETWORK_WATCHLIST_SERVICE, NetworkWatchlistManager.class,
-                new CachedServiceFetcher<NetworkWatchlistManager>() {
-                    @Override
-                    public NetworkWatchlistManager createService(ContextImpl ctx)
-                            throws ServiceNotFoundException {
-                        IBinder b =
-                                ServiceManager.getServiceOrThrow(Context.NETWORK_WATCHLIST_SERVICE);
-                        return new NetworkWatchlistManager(ctx,
-                                INetworkWatchlistManager.Stub.asInterface(b));
-                    }});
+        if (Resources.getSystem().getBoolean(
+                com.android.internal.R.bool.config_droidless_enable_network_watchlist)) {
+            registerService(Context.NETWORK_WATCHLIST_SERVICE, NetworkWatchlistManager.class,
+                    new CachedServiceFetcher<NetworkWatchlistManager>() {
+                        @Override
+                        public NetworkWatchlistManager createService(ContextImpl ctx)
+                                throws ServiceNotFoundException {
+                            IBinder b =
+                                    ServiceManager.getServiceOrThrow(Context.NETWORK_WATCHLIST_SERVICE);
+                            return new NetworkWatchlistManager(ctx,
+                                    INetworkWatchlistManager.Stub.asInterface(b));
+                        }});
+        }
 
         registerService(Context.SYSTEM_HEALTH_SERVICE, SystemHealthManager.class,
                 new CachedServiceFetcher<SystemHealthManager>() {
@@ -1458,16 +1461,19 @@ public final class SystemServiceRegistry {
                         return new PermissionEnforcer(ctx.getOuterContext());
                     }});
 
-        registerService(Context.DYNAMIC_SYSTEM_SERVICE, DynamicSystemManager.class,
-                new CachedServiceFetcher<DynamicSystemManager>() {
-                    @Override
-                    public DynamicSystemManager createService(ContextImpl ctx)
-                            throws ServiceNotFoundException {
-                        IBinder b = ServiceManager.getServiceOrThrow(
-                                Context.DYNAMIC_SYSTEM_SERVICE);
-                        return new DynamicSystemManager(
-                                IDynamicSystemService.Stub.asInterface(b));
-                    }});
+        if (Resources.getSystem().getBoolean(
+                com.android.internal.R.bool.config_droidless_enable_dynamic_system)) {
+            registerService(Context.DYNAMIC_SYSTEM_SERVICE, DynamicSystemManager.class,
+                    new CachedServiceFetcher<DynamicSystemManager>() {
+                        @Override
+                        public DynamicSystemManager createService(ContextImpl ctx)
+                                throws ServiceNotFoundException {
+                            IBinder b = ServiceManager.getServiceOrThrow(
+                                    Context.DYNAMIC_SYSTEM_SERVICE);
+                            return new DynamicSystemManager(
+                                    IDynamicSystemService.Stub.asInterface(b));
+                        }});
+        }
 
         registerService(Context.BATTERY_STATS_SERVICE, BatteryStatsManager.class,
                 new CachedServiceFetcher<BatteryStatsManager>() {
@@ -1568,27 +1574,33 @@ public final class SystemServiceRegistry {
                         return new DeviceStateManager();
                     }});
 
-        registerService(Context.MEDIA_METRICS_SERVICE, MediaMetricsManager.class,
-                new CachedServiceFetcher<MediaMetricsManager>() {
-                    @Override
-                    public MediaMetricsManager createService(ContextImpl ctx)
-                            throws ServiceNotFoundException {
-                        IBinder iBinder =
-                                ServiceManager.getServiceOrThrow(Context.MEDIA_METRICS_SERVICE);
-                        IMediaMetricsManager service =
-                                IMediaMetricsManager.Stub.asInterface(iBinder);
-                        return new MediaMetricsManager(service, ctx.getUserId());
-                    }});
+        if (Resources.getSystem().getBoolean(
+                com.android.internal.R.bool.config_droidless_enable_telemetry_services)) {
+            registerService(Context.MEDIA_METRICS_SERVICE, MediaMetricsManager.class,
+                    new CachedServiceFetcher<MediaMetricsManager>() {
+                        @Override
+                        public MediaMetricsManager createService(ContextImpl ctx)
+                                throws ServiceNotFoundException {
+                            IBinder iBinder =
+                                    ServiceManager.getServiceOrThrow(Context.MEDIA_METRICS_SERVICE);
+                            IMediaMetricsManager service =
+                                    IMediaMetricsManager.Stub.asInterface(iBinder);
+                            return new MediaMetricsManager(service, ctx.getUserId());
+                        }});
+        }
 
-        registerService(Context.GAME_SERVICE, GameManager.class,
-                new CachedServiceFetcher<GameManager>() {
-                    @Override
-                    public GameManager createService(ContextImpl ctx)
-                            throws ServiceNotFoundException {
-                        return new GameManager(ctx.getOuterContext(),
-                                ctx.mMainThread.getHandler());
-                    }
-                });
+        if (Resources.getSystem().getBoolean(
+                com.android.internal.R.bool.config_droidless_enable_game_manager)) {
+            registerService(Context.GAME_SERVICE, GameManager.class,
+                    new CachedServiceFetcher<GameManager>() {
+                        @Override
+                        public GameManager createService(ContextImpl ctx)
+                                throws ServiceNotFoundException {
+                            return new GameManager(ctx.getOuterContext(),
+                                    ctx.mMainThread.getHandler());
+                        }
+                    });
+        }
 
         registerService(Context.DOMAIN_VERIFICATION_SERVICE, DomainVerificationManager.class,
                 new CachedServiceFetcher<DomainVerificationManager>() {
@@ -1623,30 +1635,36 @@ public final class SystemServiceRegistry {
                         return new AmbientContextManager(ctx.getOuterContext(), manager);
                     }});
 
-        registerService(Context.WEARABLE_SENSING_SERVICE, WearableSensingManager.class,
-                new CachedServiceFetcher<WearableSensingManager>() {
-                    @Override
-                    public WearableSensingManager createService(ContextImpl ctx)
-                            throws ServiceNotFoundException {
-                        IBinder iBinder = ServiceManager.getServiceOrThrow(
-                                Context.WEARABLE_SENSING_SERVICE);
-                        IWearableSensingManager manager =
-                                IWearableSensingManager.Stub.asInterface(iBinder);
-                        return new WearableSensingManager(ctx.getOuterContext(), manager);
-                    }});
+        if (Resources.getSystem().getBoolean(
+                com.android.internal.R.bool.config_droidless_enable_wearable_sensing)) {
+            registerService(Context.WEARABLE_SENSING_SERVICE, WearableSensingManager.class,
+                    new CachedServiceFetcher<WearableSensingManager>() {
+                        @Override
+                        public WearableSensingManager createService(ContextImpl ctx)
+                                throws ServiceNotFoundException {
+                            IBinder iBinder = ServiceManager.getServiceOrThrow(
+                                    Context.WEARABLE_SENSING_SERVICE);
+                            IWearableSensingManager manager =
+                                    IWearableSensingManager.Stub.asInterface(iBinder);
+                            return new WearableSensingManager(ctx.getOuterContext(), manager);
+                        }});
+        }
 
-        registerService(Context.ON_DEVICE_INTELLIGENCE_SERVICE, OnDeviceIntelligenceManager.class,
-                new CachedServiceFetcher<OnDeviceIntelligenceManager>() {
-                    @Override
-                    public OnDeviceIntelligenceManager createService(ContextImpl ctx)
-                            throws ServiceNotFoundException {
-                        IBinder iBinder = ServiceManager.getServiceOrThrow(
-                                Context.ON_DEVICE_INTELLIGENCE_SERVICE);
-                        IOnDeviceIntelligenceManager manager =
-                                IOnDeviceIntelligenceManager.Stub.asInterface(iBinder);
-                        return new OnDeviceIntelligenceManager(ctx.getOuterContext(), manager);
-                    }
-                });
+        if (Resources.getSystem().getBoolean(
+                com.android.internal.R.bool.config_droidless_enable_on_device_intelligence)) {
+            registerService(Context.ON_DEVICE_INTELLIGENCE_SERVICE, OnDeviceIntelligenceManager.class,
+                    new CachedServiceFetcher<OnDeviceIntelligenceManager>() {
+                        @Override
+                        public OnDeviceIntelligenceManager createService(ContextImpl ctx)
+                                throws ServiceNotFoundException {
+                            IBinder iBinder = ServiceManager.getServiceOrThrow(
+                                    Context.ON_DEVICE_INTELLIGENCE_SERVICE);
+                            IOnDeviceIntelligenceManager manager =
+                                    IOnDeviceIntelligenceManager.Stub.asInterface(iBinder);
+                            return new OnDeviceIntelligenceManager(ctx.getOuterContext(), manager);
+                        }
+                    });
+        }
 
         registerService(Context.GRAMMATICAL_INFLECTION_SERVICE, GrammaticalInflectionManager.class,
                 new CachedServiceFetcher<GrammaticalInflectionManager>() {
@@ -1703,7 +1721,10 @@ public final class SystemServiceRegistry {
             NfcFrameworkInitializer.registerServiceWrappers();
             TelephonyFrameworkInitializer.registerServiceWrappers();
             AppSearchManagerFrameworkInitializer.initialize();
-            HealthServicesInitializer.registerServiceWrappers();
+            if (Resources.getSystem().getBoolean(
+                    com.android.internal.R.bool.config_droidless_enable_healthconnect)) {
+                HealthServicesInitializer.registerServiceWrappers();
+            }
             WifiFrameworkInitializer.registerServiceWrappers();
             StatsFrameworkInitializer.registerServiceWrappers();
             RollbackManagerFrameworkInitializer.initialize();
@@ -1712,12 +1733,18 @@ public final class SystemServiceRegistry {
             RoleFrameworkInitializer.registerServiceWrappers();
             SchedulingFrameworkInitializer.registerServiceWrappers();
             SdkSandboxManagerFrameworkInitializer.registerServiceWrappers();
-            AdServicesFrameworkInitializer.registerServiceWrappers();
+            if (Resources.getSystem().getBoolean(
+                    com.android.internal.R.bool.config_droidless_enable_adservices)) {
+                AdServicesFrameworkInitializer.registerServiceWrappers();
+            }
             UwbFrameworkInitializer.registerServiceWrappers();
             SafetyCenterFrameworkInitializer.registerServiceWrappers();
             ConnectivityFrameworkInitializerTiramisu.registerServiceWrappers();
             NearbyFrameworkInitializer.registerServiceWrappers();
-            OnDevicePersonalizationFrameworkInitializer.registerServiceWrappers();
+            if (Resources.getSystem().getBoolean(
+                    com.android.internal.R.bool.config_droidless_enable_on_device_personalization)) {
+                OnDevicePersonalizationFrameworkInitializer.registerServiceWrappers();
+            }
             DeviceLockFrameworkInitializer.registerServiceWrappers();
             VirtualizationFrameworkInitializer.registerServiceWrappers();
             if (com.android.server.telecom.flags.Flags.telecomMainlineBlockedNumbersManager()) {
@@ -1728,8 +1755,11 @@ public final class SystemServiceRegistry {
             if (android.permission.flags.Flags.enhancedConfirmationModeApisEnabled()) {
                 EnhancedConfirmationFrameworkInitializer.registerServiceWrappers();
             }
-            if (android.server.Flags.telemetryApisService()) {
-                ProfilingFrameworkInitializer.registerServiceWrappers();
+            if (Resources.getSystem().getBoolean(
+                    com.android.internal.R.bool.config_droidless_enable_telemetry_services)) {
+                if (android.server.Flags.telemetryApisService()) {
+                    ProfilingFrameworkInitializer.registerServiceWrappers();
+                }
             }
             if (android.webkit.Flags.updateServiceIpcWrapper()) {
                 WebViewBootstrapFrameworkInitializer.registerServiceWrappers();

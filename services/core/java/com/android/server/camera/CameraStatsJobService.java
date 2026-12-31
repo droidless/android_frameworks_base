@@ -60,6 +60,10 @@ public class CameraStatsJobService extends JobService {
     }
 
     public static void schedule(Context context) {
+        if (!context.getResources().getBoolean(
+                com.android.internal.R.bool.config_droidless_enable_telemetry_services)) {
+            return;
+        }
 
         JobScheduler js = (JobScheduler) context.getSystemService(Context.JOB_SCHEDULER_SERVICE);
         if (js == null) {

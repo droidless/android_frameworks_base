@@ -7088,4 +7088,17 @@
     <!-- Whether to show GAIA education screen during account login of private space setup.
          OEM/Partner can explicitly opt to disable the screen. -->
     <bool name="config_enableGaiaEducationInPrivateSpace">true</bool>
+
+    <!-- Droidless: static product policy shared by zygote and SystemServer. -->
+    <bool name="config_droidless_enable_adservices">true</bool>
+    <bool name="config_droidless_enable_on_device_personalization">true</bool>
+    <bool name="config_droidless_enable_healthconnect">true</bool>
+    <bool name="config_droidless_enable_on_device_intelligence">true</bool>
+    <bool name="config_droidless_enable_wearable_sensing">true</bool>
+    <bool name="config_droidless_enable_game_manager">true</bool>
+    <bool name="config_droidless_enable_dynamic_system">true</bool>
+    <bool name="config_droidless_enable_speech">true</bool>
+    <bool name="config_droidless_enable_background_install_control">true</bool>
+    <bool name="config_droidless_enable_telemetry_services">true</bool>
+    <bool name="config_droidless_enable_network_watchlist">true</bool>
 </resources>

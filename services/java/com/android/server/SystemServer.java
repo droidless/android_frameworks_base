@@ -1383,15 +1383,18 @@ public final class SystemServer implements Dumpable {
         mSystemServiceManager.startService(CachedDeviceStateService.class);
         t.traceEnd();
 
-        // Tracks cpu time spent in binder calls
-        t.traceBegin("StartBinderCallsStatsService");
-        mSystemServiceManager.startService(BinderCallsStatsService.LifeCycle.class);
-        t.traceEnd();
+        if (mSystemContext.getResources().getBoolean(
+                R.bool.config_droidless_enable_telemetry_services)) {
+            // Tracks cpu time spent in binder calls
+            t.traceBegin("StartBinderCallsStatsService");
+            mSystemServiceManager.startService(BinderCallsStatsService.LifeCycle.class);
+            t.traceEnd();
 
-        // Tracks time spent in handling messages in handlers.
-        t.traceBegin("StartLooperStatsService");
-        mSystemServiceManager.startService(LooperStatsService.Lifecycle.class);
-        t.traceEnd();
+            // Tracks time spent in handling messages in handlers.
+            t.traceBegin("StartLooperStatsService");
+            mSystemServiceManager.startService(LooperStatsService.Lifecycle.class);
+            t.traceEnd();
+        }
 
         // Manages apk rollbacks.
         t.traceBegin("StartRollbackManagerService");
@@ -1588,10 +1591,13 @@ public final class SystemServer implements Dumpable {
                 t.traceEnd();
             }
 
-            t.traceBegin("StartDynamicSystemService");
-            dynamicSystem = new DynamicSystemService(context);
-            ServiceManager.addService("dynamic_system", dynamicSystem);
-            t.traceEnd();
+            if (mSystemContext.getResources().getBoolean(
+                    R.bool.config_droidless_enable_dynamic_system)) {
+                t.traceBegin("StartDynamicSystemService");
+                dynamicSystem = new DynamicSystemService(context);
+                ServiceManager.addService("dynamic_system", dynamicSystem);
+                t.traceEnd();
+            }
 
             if (context.getPackageManager().hasSystemFeature(PackageManager.FEATURE_CONSUMER_IR)) {
                 t.traceBegin("StartConsumerIrService");
@@ -1688,9 +1694,12 @@ public final class SystemServer implements Dumpable {
             mSystemServiceManager.startService(IpConnectivityMetrics.class);
             t.traceEnd();
 
-            t.traceBegin("NetworkWatchlistService");
-            mSystemServiceManager.startService(NetworkWatchlistService.Lifecycle.class);
-            t.traceEnd();
+            if (mSystemContext.getResources().getBoolean(
+                    R.bool.config_droidless_enable_network_watchlist)) {
+                t.traceBegin("NetworkWatchlistService");
+                mSystemServiceManager.startService(NetworkWatchlistService.Lifecycle.class);
+                t.traceEnd();
+            }
 
             t.traceBegin("PinnerService");
             mSystemServiceManager.startService(PinnerService.class);
@@ -1923,9 +1932,18 @@ public final class SystemServer implements Dumpable {
             startAttentionService(context, t);
             startRotationResolverService(context, t);
             startSystemCaptionsManagerService(context, t);
-            startTextToSpeechManagerService(context, t);
-            startWearableSensingService(t);
-            startOnDeviceIntelligenceService(t);
+            if (mSystemContext.getResources().getBoolean(
+                    R.bool.config_droidless_enable_speech)) {
+                startTextToSpeechManagerService(context, t);
+            }
+            if (mSystemContext.getResources().getBoolean(
+                    R.bool.config_droidless_enable_wearable_sensing)) {
+                startWearableSensingService(t);
+            }
+            if (mSystemContext.getResources().getBoolean(
+                    R.bool.config_droidless_enable_on_device_intelligence)) {
+                startOnDeviceIntelligenceService(t);
+            }
 
             if (deviceHasConfigString(
                     context, R.string.config_defaultAmbientContextDetectionService)) {
@@ -1936,10 +1954,13 @@ public final class SystemServer implements Dumpable {
                 Slog.d(TAG, "AmbientContextManagerService not defined by OEM or disabled by flag");
             }
 
-            // System Speech Recognition Service
-            t.traceBegin("StartSpeechRecognitionManagerService");
-            mSystemServiceManager.startService(SpeechRecognitionManagerService.class);
-            t.traceEnd();
+            if (mSystemContext.getResources().getBoolean(
+                    R.bool.config_droidless_enable_speech)) {
+                // System Speech Recognition Service
+                t.traceBegin("StartSpeechRecognitionManagerService");
+                mSystemServiceManager.startService(SpeechRecognitionManagerService.class);
+                t.traceEnd();
+            }
 
             // App prediction manager service
             if (deviceHasConfigString(context, R.string.config_defaultAppPredictionService)) {
@@ -2408,13 +2429,16 @@ public final class SystemServer implements Dumpable {
                 t.traceEnd();
             }
 
-            t.traceBegin("StartDiskStatsService");
-            try {
-                ServiceManager.addService("diskstats", new DiskStatsService(context));
-            } catch (Throwable e) {
-                reportWtf("starting DiskStats Service", e);
+            if (mSystemContext.getResources().getBoolean(
+                    R.bool.config_droidless_enable_telemetry_services)) {
+                t.traceBegin("StartDiskStatsService");
+                try {
+                    ServiceManager.addService("diskstats", new DiskStatsService(context));
+                } catch (Throwable e) {
+                    reportWtf("starting DiskStats Service", e);
+                }
+                t.traceEnd();
             }
-            t.traceEnd();
 
             t.traceBegin("RuntimeService");
             try {
@@ -2636,13 +2660,19 @@ public final class SystemServer implements Dumpable {
             mSystemServiceManager.startService(PeopleService.class);
             t.traceEnd();
 
-            t.traceBegin("StartMediaMetricsManager");
-            mSystemServiceManager.startService(MediaMetricsManagerService.class);
-            t.traceEnd();
+            if (mSystemContext.getResources().getBoolean(
+                    R.bool.config_droidless_enable_telemetry_services)) {
+                t.traceBegin("StartMediaMetricsManager");
+                mSystemServiceManager.startService(MediaMetricsManagerService.class);
+                t.traceEnd();
+            }
 
-            t.traceBegin("StartBackgroundInstallControlService");
-            mSystemServiceManager.startService(BackgroundInstallControlService.class);
-            t.traceEnd();
+            if (mSystemContext.getResources().getBoolean(
+                    R.bool.config_droidless_enable_background_install_control)) {
+                t.traceBegin("StartBackgroundInstallControlService");
+                mSystemServiceManager.startService(BackgroundInstallControlService.class);
+                t.traceEnd();
+            }
         }
 
         t.traceBegin("StartMediaProjectionManager");
@@ -2732,35 +2762,47 @@ public final class SystemServer implements Dumpable {
         mSystemServiceManager.startService(StatsBootstrapAtomService.Lifecycle.class);
         t.traceEnd();
 
-        // Incidentd and dumpstated helper
-        t.traceBegin("StartIncidentCompanionService");
-        mSystemServiceManager.startService(IncidentCompanionService.class);
-        t.traceEnd();
+        if (mSystemContext.getResources().getBoolean(
+                R.bool.config_droidless_enable_telemetry_services)) {
+            // Incidentd and dumpstated helper
+            t.traceBegin("StartIncidentCompanionService");
+            mSystemServiceManager.startService(IncidentCompanionService.class);
+            t.traceEnd();
+        }
 
         // SdkSandboxManagerService
         t.traceBegin("StarSdkSandboxManagerService");
         mSystemServiceManager.startService(SDK_SANDBOX_MANAGER_SERVICE_CLASS);
         t.traceEnd();
 
-        // AdServicesManagerService (PP API service)
-        t.traceBegin("StartAdServicesManagerService");
-        mSystemServiceManager.startService(AD_SERVICES_MANAGER_SERVICE_CLASS);
-        t.traceEnd();
-
-        // OnDevicePersonalizationSystemService
-        if (!com.android.server.flags.Flags.enableOdpFeatureGuard()
-                || SystemProperties.getBoolean("ro.system_settings.service.odp_enabled", true)) {
-            t.traceBegin("StartOnDevicePersonalizationSystemService");
-            mSystemServiceManager.startService(ON_DEVICE_PERSONALIZATION_SYSTEM_SERVICE_CLASS);
+        if (mSystemContext.getResources().getBoolean(
+                R.bool.config_droidless_enable_adservices)) {
+            // AdServicesManagerService (PP API service)
+            t.traceBegin("StartAdServicesManagerService");
+            mSystemServiceManager.startService(AD_SERVICES_MANAGER_SERVICE_CLASS);
             t.traceEnd();
         }
 
-        // Profiling
-        if (android.server.Flags.telemetryApisService()) {
-            t.traceBegin("StartProfilingCompanion");
-            mSystemServiceManager.startServiceFromJar(PROFILING_SERVICE_LIFECYCLE_CLASS,
-                    PROFILING_SERVICE_JAR_PATH);
-            t.traceEnd();
+        if (mSystemContext.getResources().getBoolean(
+                R.bool.config_droidless_enable_on_device_personalization)) {
+            // OnDevicePersonalizationSystemService
+            if (!com.android.server.flags.Flags.enableOdpFeatureGuard()
+                    || SystemProperties.getBoolean("ro.system_settings.service.odp_enabled", true)) {
+                t.traceBegin("StartOnDevicePersonalizationSystemService");
+                mSystemServiceManager.startService(ON_DEVICE_PERSONALIZATION_SYSTEM_SERVICE_CLASS);
+                t.traceEnd();
+            }
+        }
+
+        if (mSystemContext.getResources().getBoolean(
+                R.bool.config_droidless_enable_telemetry_services)) {
+            // Profiling
+            if (android.server.Flags.telemetryApisService()) {
+                t.traceBegin("StartProfilingCompanion");
+                mSystemServiceManager.startServiceFromJar(PROFILING_SERVICE_LIFECYCLE_CLASS,
+                        PROFILING_SERVICE_JAR_PATH);
+                t.traceEnd();
+            }
         }
 
         if (safeMode) {
@@ -2815,10 +2857,13 @@ public final class SystemServer implements Dumpable {
         mSystemServiceManager.startService(AppBindingService.Lifecycle.class);
         t.traceEnd();
 
-        // Perfetto TracingServiceProxy
-        t.traceBegin("startTracingServiceProxy");
-        mSystemServiceManager.startService(TracingServiceProxy.class);
-        t.traceEnd();
+        if (mSystemContext.getResources().getBoolean(
+                R.bool.config_droidless_enable_telemetry_services)) {
+            // Perfetto TracingServiceProxy
+            t.traceBegin("startTracingServiceProxy");
+            mSystemServiceManager.startService(TracingServiceProxy.class);
+            t.traceEnd();
+        }
 
         // It is now time to start up the app processes...
 
@@ -2951,9 +2996,12 @@ public final class SystemServer implements Dumpable {
         }
         t.traceEnd();
 
-        t.traceBegin("GameManagerService");
-        mSystemServiceManager.startService(GameManagerService.Lifecycle.class);
-        t.traceEnd();
+        if (mSystemContext.getResources().getBoolean(
+                R.bool.config_droidless_enable_game_manager)) {
+            t.traceBegin("GameManagerService");
+            mSystemServiceManager.startService(GameManagerService.Lifecycle.class);
+            t.traceEnd();
+        }
 
         if (context.getPackageManager().hasSystemFeature(PackageManager.FEATURE_UWB)) {
             t.traceBegin("UwbService");
@@ -2987,9 +3035,12 @@ public final class SystemServer implements Dumpable {
         mSystemServiceManager.startService(AppCompatOverridesService.Lifecycle.class);
         t.traceEnd();
 
-        t.traceBegin("HealthConnectManagerService");
-        mSystemServiceManager.startService(HEALTHCONNECT_MANAGER_SERVICE_CLASS);
-        t.traceEnd();
+        if (mSystemContext.getResources().getBoolean(
+                R.bool.config_droidless_enable_healthconnect)) {
+            t.traceBegin("HealthConnectManagerService");
+            mSystemServiceManager.startService(HEALTHCONNECT_MANAGER_SERVICE_CLASS);
+            t.traceEnd();
+        }
 
         if (mPackageManager.hasSystemFeature(PackageManager.FEATURE_DEVICE_LOCK)) {
             t.traceBegin("DeviceLockService");
