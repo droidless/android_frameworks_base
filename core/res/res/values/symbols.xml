@@ -5554,4 +5554,5 @@
   <java-symbol type="bool" name="config_droidless_enable_translation" />
   <java-symbol type="bool" name="config_droidless_enable_serial" />
   <java-symbol type="bool" name="config_droidless_enable_print" />
+  <java-symbol type="bool" name="config_droidless_enable_ambient_context" />
 </resources>

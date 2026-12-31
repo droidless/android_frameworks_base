@@ -1953,8 +1953,9 @@ public final class SystemServer implements Dumpable {
                 startOnDeviceIntelligenceService(t);
             }
 
-            if (deviceHasConfigString(
-                    context, R.string.config_defaultAmbientContextDetectionService)) {
+            if (context.getResources().getBoolean(R.bool.config_droidless_enable_ambient_context)
+                    && deviceHasConfigString(context,
+                            R.string.config_defaultAmbientContextDetectionService)) {
                 t.traceBegin("StartAmbientContextService");
                 mSystemServiceManager.startService(AmbientContextManagerService.class);
                 t.traceEnd();

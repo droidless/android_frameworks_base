@@ -1629,17 +1629,20 @@ public final class SystemServiceRegistry {
                     }
                 });
 
-        registerService(Context.AMBIENT_CONTEXT_SERVICE, AmbientContextManager.class,
-                new CachedServiceFetcher<AmbientContextManager>() {
-                    @Override
-                    public AmbientContextManager createService(ContextImpl ctx)
-                            throws ServiceNotFoundException {
-                        IBinder iBinder = ServiceManager.getServiceOrThrow(
-                                Context.AMBIENT_CONTEXT_SERVICE);
-                        IAmbientContextManager manager =
-                                IAmbientContextManager.Stub.asInterface(iBinder);
-                        return new AmbientContextManager(ctx.getOuterContext(), manager);
-                    }});
+        if (Resources.getSystem().getBoolean(
+                com.android.internal.R.bool.config_droidless_enable_ambient_context)) {
+            registerService(Context.AMBIENT_CONTEXT_SERVICE, AmbientContextManager.class,
+                    new CachedServiceFetcher<AmbientContextManager>() {
+                        @Override
+                        public AmbientContextManager createService(ContextImpl ctx)
+                                throws ServiceNotFoundException {
+                            IBinder iBinder = ServiceManager.getServiceOrThrow(
+                                    Context.AMBIENT_CONTEXT_SERVICE);
+                            IAmbientContextManager manager =
+                                    IAmbientContextManager.Stub.asInterface(iBinder);
+                            return new AmbientContextManager(ctx.getOuterContext(), manager);
+                        }});
+        }
 
         if (Resources.getSystem().getBoolean(
                 com.android.internal.R.bool.config_droidless_enable_wearable_sensing)) {

@@ -7116,4 +7116,5 @@
     <bool name="config_droidless_enable_translation">true</bool>
     <bool name="config_droidless_enable_serial">true</bool>
     <bool name="config_droidless_enable_print">true</bool>
+    <bool name="config_droidless_enable_ambient_context">true</bool>
 </resources>
