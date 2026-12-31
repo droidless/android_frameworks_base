@@ -293,12 +293,39 @@ public class ZygoteInit {
                     new BufferedReader(new InputStreamReader(is), Zygote.SOCKET_BUFFER_SIZE);
 
             int count = 0;
+            int skippedCount = 0;
             int missingLambdaCount = 0;
+            final ArrayList<String> denylist = new ArrayList<>();
+            try (BufferedReader reader = new BufferedReader(new InputStreamReader(
+                    new FileInputStream("/product/etc/droidless-preload-denylist.txt")))) {
+                String prefix;
+                while ((prefix = reader.readLine()) != null) {
+                    prefix = prefix.trim();
+                    if (!prefix.isEmpty() && !prefix.startsWith("#")) {
+                        denylist.add(prefix);
+                    }
+                }
+            } catch (FileNotFoundException ignored) {
+                // The denylist is an optional product customization.
+            } catch (IOException e) {
+                Log.w(TAG, "Unable to read Droidless preload denylist", e);
+            }
             String line;
             while ((line = br.readLine()) != null) {
                 // Skip comments and blank lines.
                 line = line.trim();
                 if (line.startsWith("#") || line.equals("")) {
+                    continue;
+                }
+                boolean denied = false;
+                for (String prefix : denylist) {
+                    if (line.startsWith(prefix)) {
+                        denied = true;
+                        break;
+                    }
+                }
+                if (denied) {
+                    skippedCount++;
                     continue;
                 }
 
@@ -335,7 +362,8 @@ public class ZygoteInit {
             }
 
             Log.i(TAG, "...preloaded " + count + " classes in "
-                    + (SystemClock.uptimeMillis() - startTime) + "ms.");
+                    + (SystemClock.uptimeMillis() - startTime) + "ms; skipped "
+                    + skippedCount + " by Droidless denylist.");
             if (LOGGING_DEBUG && missingLambdaCount != 0) {
                 Log.i(TAG, "Unresolved lambda preloads: " + missingLambdaCount);
             }
