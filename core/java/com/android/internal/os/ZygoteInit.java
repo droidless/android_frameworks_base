@@ -362,8 +362,8 @@ public class ZygoteInit {
             }
 
             Log.i(TAG, "...preloaded " + count + " classes in "
-                    + (SystemClock.uptimeMillis() - startTime) + "ms; skipped "
-                    + skippedCount + " by Droidless denylist.");
+                    + (SystemClock.uptimeMillis() - startTime) + "ms");
+            Log.i(TAG, "Droidless preload: skipped=" + skippedCount);
             if (LOGGING_DEBUG && missingLambdaCount != 0) {
                 Log.i(TAG, "Unresolved lambda preloads: " + missingLambdaCount);
             }
