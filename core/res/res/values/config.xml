@@ -7117,4 +7117,14 @@
     <bool name="config_droidless_enable_serial">true</bool>
     <bool name="config_droidless_enable_print">true</bool>
     <bool name="config_droidless_enable_ambient_context">true</bool>
+
+    <!-- Round 22 optional framework API gates; default-on for compatibility. -->
+    <bool name="config_droidless_enable_dreams">true</bool>
+    <bool name="config_droidless_enable_consumer_ir">true</bool>
+    <bool name="config_droidless_enable_companion_device">true</bool>
+    <bool name="config_droidless_enable_backup">true</bool>
+    <bool name="config_droidless_enable_blob_store">true</bool>
+    <bool name="config_droidless_enable_country_detector">true</bool>
+    <bool name="config_droidless_enable_media_router">true</bool>
+    <bool name="config_droidless_enable_otadexopt">true</bool>
 </resources>

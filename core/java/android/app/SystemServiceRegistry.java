@@ -395,12 +395,15 @@ public final class SystemServiceRegistry {
                 return new AudioDeviceVolumeManager(ctx);
             }});
 
-        registerService(Context.MEDIA_ROUTER_SERVICE, MediaRouter.class,
-                new CachedServiceFetcher<MediaRouter>() {
-            @Override
-            public MediaRouter createService(ContextImpl ctx) {
-                return new MediaRouter(ctx);
-            }});
+        if (Resources.getSystem().getBoolean(
+                R.bool.config_droidless_enable_media_router)) {
+            registerService(Context.MEDIA_ROUTER_SERVICE, MediaRouter.class,
+                    new CachedServiceFetcher<MediaRouter>() {
+                @Override
+                public MediaRouter createService(ContextImpl ctx) {
+                    return new MediaRouter(ctx);
+                }});
+        }
 
         registerService(Context.HDMI_CONTROL_SERVICE, HdmiControlManager.class,
                 new StaticServiceFetcher<HdmiControlManager>() {
@@ -487,13 +490,16 @@ public final class SystemServiceRegistry {
                 return new VcnManager(ctx, service);
             }});
 
-        registerService(Context.COUNTRY_DETECTOR, CountryDetector.class,
-                new StaticServiceFetcher<CountryDetector>() {
-            @Override
-            public CountryDetector createService() throws ServiceNotFoundException {
-                IBinder b = ServiceManager.getServiceOrThrow(Context.COUNTRY_DETECTOR);
-                return new CountryDetector(ICountryDetector.Stub.asInterface(b));
-            }});
+        if (Resources.getSystem().getBoolean(
+                R.bool.config_droidless_enable_country_detector)) {
+            registerService(Context.COUNTRY_DETECTOR, CountryDetector.class,
+                    new StaticServiceFetcher<CountryDetector>() {
+                @Override
+                public CountryDetector createService() throws ServiceNotFoundException {
+                    IBinder b = ServiceManager.getServiceOrThrow(Context.COUNTRY_DETECTOR);
+                    return new CountryDetector(ICountryDetector.Stub.asInterface(b));
+                }});
+        }
 
         registerService(Context.DEVICE_POLICY_SERVICE, DevicePolicyManager.class,
                 new CachedServiceFetcher<DevicePolicyManager>() {
@@ -908,20 +914,23 @@ public final class SystemServiceRegistry {
                 return new PrintManager(ctx.getOuterContext(), service, userId, appId);
             }});
 
-        registerService(Context.COMPANION_DEVICE_SERVICE, CompanionDeviceManager.class,
-                new CachedServiceFetcher<CompanionDeviceManager>() {
-            @Override
-            public CompanionDeviceManager createService(ContextImpl ctx)
-                    throws ServiceNotFoundException {
-                ICompanionDeviceManager service = null;
-                // If the feature not present, don't try to look up every time
-                if (ctx.getPackageManager().hasSystemFeature(
-                        PackageManager.FEATURE_COMPANION_DEVICE_SETUP)) {
-                    service = ICompanionDeviceManager.Stub.asInterface(
-                            ServiceManager.getServiceOrThrow(Context.COMPANION_DEVICE_SERVICE));
-                }
-                return new CompanionDeviceManager(service, ctx.getOuterContext());
-            }});
+        if (Resources.getSystem().getBoolean(
+                R.bool.config_droidless_enable_companion_device)) {
+            registerService(Context.COMPANION_DEVICE_SERVICE, CompanionDeviceManager.class,
+                    new CachedServiceFetcher<CompanionDeviceManager>() {
+                @Override
+                public CompanionDeviceManager createService(ContextImpl ctx)
+                        throws ServiceNotFoundException {
+                    ICompanionDeviceManager service = null;
+                    // If the feature not present, don't try to look up every time
+                    if (ctx.getPackageManager().hasSystemFeature(
+                            PackageManager.FEATURE_COMPANION_DEVICE_SETUP)) {
+                        service = ICompanionDeviceManager.Stub.asInterface(
+                                ServiceManager.getServiceOrThrow(Context.COMPANION_DEVICE_SERVICE));
+                    }
+                    return new CompanionDeviceManager(service, ctx.getOuterContext());
+                }});
+        }
 
         registerService(Context.VIRTUAL_DEVICE_SERVICE, VirtualDeviceManager.class,
                 new CachedServiceFetcher<VirtualDeviceManager>() {
@@ -937,12 +946,15 @@ public final class SystemServiceRegistry {
                 return new VirtualDeviceManager(service, ctx.getOuterContext());
             }});
 
-        registerService(Context.CONSUMER_IR_SERVICE, ConsumerIrManager.class,
-                new CachedServiceFetcher<ConsumerIrManager>() {
-            @Override
-            public ConsumerIrManager createService(ContextImpl ctx) throws ServiceNotFoundException {
-                return new ConsumerIrManager(ctx);
-            }});
+        if (Resources.getSystem().getBoolean(
+                R.bool.config_droidless_enable_consumer_ir)) {
+            registerService(Context.CONSUMER_IR_SERVICE, ConsumerIrManager.class,
+                    new CachedServiceFetcher<ConsumerIrManager>() {
+                @Override
+                public ConsumerIrManager createService(ContextImpl ctx) throws ServiceNotFoundException {
+                    return new ConsumerIrManager(ctx);
+                }});
+        }
 
         registerService(Context.TRUST_SERVICE, TrustManager.class,
                 new StaticServiceFetcher<TrustManager>() {
@@ -1566,13 +1578,16 @@ public final class SystemServiceRegistry {
                         IBinder b = ServiceManager.getService(Context.APP_HIBERNATION_SERVICE);
                         return b == null ? null : new AppHibernationManager(ctx);
                     }});
-        registerService(Context.DREAM_SERVICE, DreamManager.class,
-                new CachedServiceFetcher<DreamManager>() {
-                    @Override
-                    public DreamManager createService(ContextImpl ctx)
-                            throws ServiceNotFoundException {
-                        return new DreamManager(ctx);
-                    }});
+        if (Resources.getSystem().getBoolean(
+                R.bool.config_droidless_enable_dreams)) {
+            registerService(Context.DREAM_SERVICE, DreamManager.class,
+                    new CachedServiceFetcher<DreamManager>() {
+                        @Override
+                        public DreamManager createService(ContextImpl ctx)
+                                throws ServiceNotFoundException {
+                            return new DreamManager(ctx);
+                        }});
+        }
         registerService(Context.DEVICE_STATE_SERVICE, DeviceStateManager.class,
                 new CachedServiceFetcher<DeviceStateManager>() {
                     @Override
@@ -1726,7 +1741,10 @@ public final class SystemServiceRegistry {
             // modules.
             ConnectivityFrameworkInitializer.registerServiceWrappers();
             JobSchedulerFrameworkInitializer.registerServiceWrappers();
-            BlobStoreManagerFrameworkInitializer.initialize();
+            if (Resources.getSystem().getBoolean(
+                    R.bool.config_droidless_enable_blob_store)) {
+                BlobStoreManagerFrameworkInitializer.initialize();
+            }
             BluetoothFrameworkInitializer.registerServiceWrappers();
             NfcFrameworkInitializer.registerServiceWrappers();
             TelephonyFrameworkInitializer.registerServiceWrappers();

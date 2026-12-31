@@ -1272,16 +1272,19 @@ public final class SystemServer implements Dumpable {
         // Manages A/B OTA dexopting. This is a bootstrap service as we need it to rename
         // A/B artifacts after boot, before anything else might touch/need them.
         boolean disableOtaDexopt = SystemProperties.getBoolean("config.disable_otadexopt", false);
-        if (!disableOtaDexopt) {
-            t.traceBegin("StartOtaDexOptService");
-            try {
-                Watchdog.getInstance().pauseWatchingCurrentThread("moveab");
-                OtaDexoptService.main(mSystemContext, mPackageManagerService);
-            } catch (Throwable e) {
-                reportWtf("starting OtaDexOptService", e);
-            } finally {
-                Watchdog.getInstance().resumeWatchingCurrentThread("moveab");
-                t.traceEnd();
+        if (mSystemContext.getResources().getBoolean(
+                R.bool.config_droidless_enable_otadexopt)) {
+            if (!disableOtaDexopt) {
+                t.traceBegin("StartOtaDexOptService");
+                try {
+                    Watchdog.getInstance().pauseWatchingCurrentThread("moveab");
+                    OtaDexoptService.main(mSystemContext, mPackageManagerService);
+                } catch (Throwable e) {
+                    reportWtf("starting OtaDexOptService", e);
+                } finally {
+                    Watchdog.getInstance().resumeWatchingCurrentThread("moveab");
+                    t.traceEnd();
+                }
             }
         }
 
@@ -1604,11 +1607,14 @@ public final class SystemServer implements Dumpable {
                 t.traceEnd();
             }
 
-            if (context.getPackageManager().hasSystemFeature(PackageManager.FEATURE_CONSUMER_IR)) {
-                t.traceBegin("StartConsumerIrService");
-                consumerIr = new ConsumerIrService(context);
-                ServiceManager.addService(Context.CONSUMER_IR_SERVICE, consumerIr);
-                t.traceEnd();
+            if (mSystemContext.getResources().getBoolean(
+                    R.bool.config_droidless_enable_consumer_ir)) {
+                if (context.getPackageManager().hasSystemFeature(PackageManager.FEATURE_CONSUMER_IR)) {
+                    t.traceBegin("StartConsumerIrService");
+                    consumerIr = new ConsumerIrService(context);
+                    ServiceManager.addService(Context.CONSUMER_IR_SERVICE, consumerIr);
+                    t.traceEnd();
+                }
             }
 
             // TODO(aml-jobscheduler): Think about how to do it properly.
@@ -2220,14 +2226,17 @@ public final class SystemServer implements Dumpable {
             mSystemServiceManager.startService(LocationManagerService.Lifecycle.class);
             t.traceEnd();
 
-            t.traceBegin("StartCountryDetectorService");
-            try {
-                countryDetector = new CountryDetectorService(context);
-                ServiceManager.addService(Context.COUNTRY_DETECTOR, countryDetector);
-            } catch (Throwable e) {
-                reportWtf("starting Country Detector", e);
+            if (mSystemContext.getResources().getBoolean(
+                    R.bool.config_droidless_enable_country_detector)) {
+                t.traceBegin("StartCountryDetectorService");
+                try {
+                    countryDetector = new CountryDetectorService(context);
+                    ServiceManager.addService(Context.COUNTRY_DETECTOR, countryDetector);
+                } catch (Throwable e) {
+                    reportWtf("starting Country Detector", e);
+                }
+                t.traceEnd();
             }
-            t.traceEnd();
 
             t.traceBegin("StartTimeZoneDetectorService");
             try {
@@ -2402,10 +2411,13 @@ public final class SystemServer implements Dumpable {
             mSystemServiceManager.startService(TrustManagerService.class);
             t.traceEnd();
 
-            if (mPackageManager.hasSystemFeature(PackageManager.FEATURE_BACKUP)) {
-                t.traceBegin("StartBackupManager");
-                mSystemServiceManager.startService(BackupManagerService.Lifecycle.class);
-                t.traceEnd();
+            if (mSystemContext.getResources().getBoolean(
+                    R.bool.config_droidless_enable_backup)) {
+                if (mPackageManager.hasSystemFeature(PackageManager.FEATURE_BACKUP)) {
+                    t.traceBegin("StartBackupManager");
+                    mSystemServiceManager.startService(BackupManagerService.Lifecycle.class);
+                    t.traceEnd();
+                }
             }
 
             if (mPackageManager.hasSystemFeature(PackageManager.FEATURE_APP_WIDGETS)
@@ -2483,14 +2495,20 @@ public final class SystemServer implements Dumpable {
                 t.traceEnd();
             }
 
-            t.traceBegin(START_BLOB_STORE_SERVICE);
-            mSystemServiceManager.startService(BlobStoreManagerService.class);
-            t.traceEnd();
+            if (mSystemContext.getResources().getBoolean(
+                    R.bool.config_droidless_enable_blob_store)) {
+                t.traceBegin(START_BLOB_STORE_SERVICE);
+                mSystemServiceManager.startService(BlobStoreManagerService.class);
+                t.traceEnd();
+            }
 
             // Dreams (interactive idle-time views, a/k/a screen savers, and doze mode)
-            t.traceBegin("StartDreamManager");
-            mSystemServiceManager.startService(DreamManagerService.class);
-            t.traceEnd();
+            if (mSystemContext.getResources().getBoolean(
+                    R.bool.config_droidless_enable_dreams)) {
+                t.traceBegin("StartDreamManager");
+                mSystemServiceManager.startService(DreamManagerService.class);
+                t.traceEnd();
+            }
 
             t.traceBegin("AddGraphicsStatsService");
             ServiceManager.addService(GraphicsStatsService.GRAPHICS_STATS_SERVICE,
@@ -2515,10 +2533,13 @@ public final class SystemServer implements Dumpable {
             mSystemServiceManager.startService(AttestationVerificationManagerService.class);
             t.traceEnd();
 
-            if (mPackageManager.hasSystemFeature(PackageManager.FEATURE_COMPANION_DEVICE_SETUP)) {
-                t.traceBegin("StartCompanionDeviceManager");
-                mSystemServiceManager.startService(CompanionDeviceManagerService.class);
-                t.traceEnd();
+            if (mSystemContext.getResources().getBoolean(
+                    R.bool.config_droidless_enable_companion_device)) {
+                if (mPackageManager.hasSystemFeature(PackageManager.FEATURE_COMPANION_DEVICE_SETUP)) {
+                    t.traceBegin("StartCompanionDeviceManager");
+                    mSystemServiceManager.startService(CompanionDeviceManagerService.class);
+                    t.traceEnd();
+                }
             }
 
             if (context.getResources().getBoolean(R.bool.config_enableVirtualDeviceManager)) {
@@ -2573,14 +2594,17 @@ public final class SystemServer implements Dumpable {
                 t.traceEnd();
             }
 
-            t.traceBegin("StartMediaRouterService");
-            try {
-                mediaRouter = new MediaRouterService(context);
-                ServiceManager.addService(Context.MEDIA_ROUTER_SERVICE, mediaRouter);
-            } catch (Throwable e) {
-                reportWtf("starting MediaRouterService", e);
+            if (mSystemContext.getResources().getBoolean(
+                    R.bool.config_droidless_enable_media_router)) {
+                t.traceBegin("StartMediaRouterService");
+                try {
+                    mediaRouter = new MediaRouterService(context);
+                    ServiceManager.addService(Context.MEDIA_ROUTER_SERVICE, mediaRouter);
+                } catch (Throwable e) {
+                    reportWtf("starting MediaRouterService", e);
+                }
+                t.traceEnd();
             }
-            t.traceEnd();
 
             final boolean hasFeatureFace
                     = mPackageManager.hasSystemFeature(PackageManager.FEATURE_FACE);

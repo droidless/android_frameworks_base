@@ -5555,4 +5555,12 @@
   <java-symbol type="bool" name="config_droidless_enable_serial" />
   <java-symbol type="bool" name="config_droidless_enable_print" />
   <java-symbol type="bool" name="config_droidless_enable_ambient_context" />
+  <java-symbol type="bool" name="config_droidless_enable_dreams" />
+  <java-symbol type="bool" name="config_droidless_enable_consumer_ir" />
+  <java-symbol type="bool" name="config_droidless_enable_companion_device" />
+  <java-symbol type="bool" name="config_droidless_enable_backup" />
+  <java-symbol type="bool" name="config_droidless_enable_blob_store" />
+  <java-symbol type="bool" name="config_droidless_enable_country_detector" />
+  <java-symbol type="bool" name="config_droidless_enable_media_router" />
+  <java-symbol type="bool" name="config_droidless_enable_otadexopt" />
 </resources>
