@@ -530,6 +530,8 @@ public final class SystemServiceRegistry {
                 return new DropBoxManager(ctx, service);
             }});
 
+        if (Resources.getSystem().getBoolean(
+                com.android.internal.R.bool.config_droidless_enable_binary_transparency)) {
         registerService(Context.BINARY_TRANSPARENCY_SERVICE, BinaryTransparencyManager.class,
                 new CachedServiceFetcher<BinaryTransparencyManager>() {
             @Override
@@ -540,6 +542,7 @@ public final class SystemServiceRegistry {
                 IBinaryTransparencyService service = IBinaryTransparencyService.Stub.asInterface(b);
                 return new BinaryTransparencyManager(ctx, service);
             }});
+        }
 
         // InputManager stores its own static instance for historical purposes.
         registerService(Context.INPUT_SERVICE, InputManager.class,
@@ -1205,6 +1208,8 @@ public final class SystemServiceRegistry {
                 return new IncidentManager(ctx);
             }});
 
+        if (Resources.getSystem().getBoolean(
+                com.android.internal.R.bool.config_droidless_enable_bugreport)) {
         registerService(Context.BUGREPORT_SERVICE, BugreportManager.class,
                 new CachedServiceFetcher<BugreportManager>() {
                     @Override
@@ -1214,6 +1219,7 @@ public final class SystemServiceRegistry {
                         return new BugreportManager(ctx.getOuterContext(),
                                 IDumpstate.Stub.asInterface(b));
                     }});
+        }
 
         registerService(Context.AUTOFILL_MANAGER_SERVICE, AutofillManager.class,
                 new CachedServiceFetcher<AutofillManager>() {

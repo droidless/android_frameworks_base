@@ -5539,4 +5539,19 @@
   <java-symbol type="bool" name="config_droidless_enable_background_install_control" />
   <java-symbol type="bool" name="config_droidless_enable_telemetry_services" />
   <java-symbol type="bool" name="config_droidless_enable_network_watchlist" />
+
+  <!-- Round 20 Tier-2 service gate symbols. -->
+  <java-symbol type="bool" name="config_droidless_enable_bugreport" />
+  <java-symbol type="bool" name="config_droidless_enable_binary_transparency" />
+  <java-symbol type="bool" name="config_droidless_enable_testharness" />
+  <java-symbol type="bool" name="config_droidless_enable_music_recognition" />
+  <java-symbol type="bool" name="config_droidless_enable_content_capture" />
+  <java-symbol type="bool" name="config_droidless_enable_content_suggestions" />
+  <java-symbol type="bool" name="config_droidless_enable_search_ui" />
+  <java-symbol type="bool" name="config_droidless_enable_smartspace" />
+  <java-symbol type="bool" name="config_droidless_enable_contextual_search" />
+  <java-symbol type="bool" name="config_droidless_enable_wallpaper_effects_generation" />
+  <java-symbol type="bool" name="config_droidless_enable_translation" />
+  <java-symbol type="bool" name="config_droidless_enable_serial" />
+  <java-symbol type="bool" name="config_droidless_enable_print" />
 </resources>

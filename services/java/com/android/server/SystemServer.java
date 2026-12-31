@@ -1406,10 +1406,12 @@ public final class SystemServer implements Dumpable {
         mSystemServiceManager.startService(NativeTombstoneManagerService.class);
         t.traceEnd();
 
-        // Service to capture bugreports.
-        t.traceBegin("StartBugreportManagerService");
-        mSystemServiceManager.startService(BugreportManagerService.class);
-        t.traceEnd();
+        if (mSystemContext.getResources().getBoolean(
+                R.bool.config_droidless_enable_bugreport)) {
+            t.traceBegin("StartBugreportManagerService");
+            mSystemServiceManager.startService(BugreportManagerService.class);
+            t.traceEnd();
+        }
 
         // Service for GPU and GPU driver.
         t.traceBegin("GpuService");
@@ -1514,9 +1516,12 @@ public final class SystemServer implements Dumpable {
             mSystemServiceManager.startService(KeyChainSystemService.class);
             t.traceEnd();
 
-            t.traceBegin("StartBinaryTransparencyService");
-            mSystemServiceManager.startService(BinaryTransparencyService.class);
-            t.traceEnd();
+            if (mSystemContext.getResources().getBoolean(
+                    R.bool.config_droidless_enable_binary_transparency)) {
+                t.traceBegin("StartBinaryTransparencyService");
+                mSystemServiceManager.startService(BinaryTransparencyService.class);
+                t.traceEnd();
+            }
 
             t.traceBegin("StartSchedulingPolicyService");
             ServiceManager.addService("scheduling_policy", new SchedulingPolicyService());
@@ -1886,9 +1891,12 @@ public final class SystemServer implements Dumpable {
                 t.traceEnd();
             }
 
-            t.traceBegin("StartTestHarnessMode");
-            mSystemServiceManager.startService(TestHarnessModeService.class);
-            t.traceEnd();
+            if (mSystemContext.getResources().getBoolean(
+                    R.bool.config_droidless_enable_testharness)) {
+                t.traceBegin("StartTestHarnessMode");
+                mSystemServiceManager.startService(TestHarnessModeService.class);
+                t.traceEnd();
+            }
 
             if (hasPdb || OemLockService.isHalPresent()) {
                 // Implementation depends on pdb or the OemLock HAL
@@ -2354,8 +2362,8 @@ public final class SystemServer implements Dumpable {
                 t.traceEnd();
             }
 
-            if (!isWatch) {
-                t.traceBegin("StartSerialService");
+            if (!isWatch && mSystemContext.getResources().getBoolean(
+                    R.bool.config_droidless_enable_serial)) {
                 mSystemServiceManager.startService(SerialService.Lifecycle.class);
                 t.traceEnd();
             }
@@ -2494,7 +2502,9 @@ public final class SystemServer implements Dumpable {
                 t.traceEnd();
             }
 
-            if (mPackageManager.hasSystemFeature(PackageManager.FEATURE_PRINTING)) {
+            if (mSystemContext.getResources().getBoolean(
+                    R.bool.config_droidless_enable_print)
+                    && mPackageManager.hasSystemFeature(PackageManager.FEATURE_PRINTING)) {
                 t.traceBegin("StartPrintManager");
                 mSystemServiceManager.startService(PrintManagerService.class);
                 t.traceEnd();

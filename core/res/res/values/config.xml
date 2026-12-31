@@ -7101,4 +7101,19 @@
     <bool name="config_droidless_enable_background_install_control">true</bool>
     <bool name="config_droidless_enable_telemetry_services">true</bool>
     <bool name="config_droidless_enable_network_watchlist">true</bool>
+
+    <!-- Round 20 Tier-2 services; products opt out through an RRO. -->
+    <bool name="config_droidless_enable_bugreport">true</bool>
+    <bool name="config_droidless_enable_binary_transparency">true</bool>
+    <bool name="config_droidless_enable_testharness">true</bool>
+    <bool name="config_droidless_enable_music_recognition">true</bool>
+    <bool name="config_droidless_enable_content_capture">true</bool>
+    <bool name="config_droidless_enable_content_suggestions">true</bool>
+    <bool name="config_droidless_enable_search_ui">true</bool>
+    <bool name="config_droidless_enable_smartspace">true</bool>
+    <bool name="config_droidless_enable_contextual_search">true</bool>
+    <bool name="config_droidless_enable_wallpaper_effects_generation">true</bool>
+    <bool name="config_droidless_enable_translation">true</bool>
+    <bool name="config_droidless_enable_serial">true</bool>
+    <bool name="config_droidless_enable_print">true</bool>
 </resources>
