@@ -1700,7 +1700,8 @@ public final class SystemServiceRegistry {
         // DO NOT do a flag check like this unless the flag is read-only.
         // (because this code is executed during preload in zygote.)
         // If the flag is mutable, the check should be inside CachedServiceFetcher.
-        if (Flags.bicClient()) {
+        if (Flags.bicClient() && Resources.getSystem().getBoolean(
+                com.android.internal.R.bool.config_droidless_enable_background_install_control)) {
             registerService(Context.BACKGROUND_INSTALL_CONTROL_SERVICE,
                     BackgroundInstallControlManager.class,
                     new CachedServiceFetcher<BackgroundInstallControlManager>() {
