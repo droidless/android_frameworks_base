@@ -2216,6 +2216,24 @@ class DatabaseHelper extends SQLiteOpenHelper {
         // The global table only exists for the 'owner/system' user
         if (mUserHandle == UserHandle.USER_SYSTEM) {
             loadGlobalSettings(db);
+            loadProductDefaults(db, "global", R.array.droidless_global_defaults);
+        }
+        loadProductDefaults(db, "secure", R.array.droidless_secure_defaults);
+    }
+
+    // Only seed missing keys in a new user database. Existing AOSP resources take precedence.
+    private void loadProductDefaults(SQLiteDatabase db, String table, int defaults) {
+        String[] entries = mContext.getResources().getStringArray(defaults);
+        if (entries.length == 0) return;
+        try (SQLiteStatement stmt = db.compileStatement(
+                "INSERT OR IGNORE INTO " + table + "(name,value) VALUES(?,?)")) {
+            for (String entry : entries) {
+                int separator = entry.indexOf('=');
+                if (separator < 1) {
+                    throw new IllegalArgumentException("Malformed product default: " + entry);
+                }
+                loadSetting(stmt, entry.substring(0, separator), entry.substring(separator + 1));
+            }
         }
     }
 
