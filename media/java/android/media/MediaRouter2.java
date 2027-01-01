@@ -617,10 +617,9 @@ public final class MediaRouter2 {
 
     private MediaRouter2(Context appContext) {
         mContext = appContext;
-        mMediaRouterService =
-                IMediaRouterService.Stub.asInterface(
-                        ServiceManager.getService(Context.MEDIA_ROUTER_SERVICE));
-        if (mMediaRouterService == null) mMediaRouterService = new IMediaRouterService.Default();
+        IMediaRouterService mrs = IMediaRouterService.Stub.asInterface(
+                ServiceManager.getService(Context.MEDIA_ROUTER_SERVICE));
+        mMediaRouterService = (mrs != null) ? mrs : new IMediaRouterService.Default();
         mImpl = new LocalMediaRouter2Impl(mContext.getPackageName());
         mHandler = new Handler(Looper.getMainLooper());
 
@@ -638,10 +637,9 @@ public final class MediaRouter2 {
             Context context, Looper looper, String clientPackageName, UserHandle user) {
         mContext = context;
         mHandler = new Handler(looper);
-        mMediaRouterService =
-                IMediaRouterService.Stub.asInterface(
-                        ServiceManager.getService(Context.MEDIA_ROUTER_SERVICE));
-        if (mMediaRouterService == null) mMediaRouterService = new IMediaRouterService.Default();
+        IMediaRouterService mrs = IMediaRouterService.Stub.asInterface(
+                ServiceManager.getService(Context.MEDIA_ROUTER_SERVICE));
+        mMediaRouterService = (mrs != null) ? mrs : new IMediaRouterService.Default();
 
         loadSystemRoutes(/* isProxyRouter */ true);
 
