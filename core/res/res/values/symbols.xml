@@ -5574,4 +5574,15 @@
   <java-symbol type="bool" name="config_droidless_enable_face" />
   <java-symbol type="bool" name="config_droidless_enable_auth" />
   <java-symbol type="bool" name="config_droidless_enable_otadexopt" />
+  <!-- Round 24: Tier-6 unused/telemetry service gates -->
+  <java-symbol type="bool" name="config_droidless_enable_app_integrity" />
+  <java-symbol type="bool" name="config_droidless_enable_connmetrics" />
+  <java-symbol type="bool" name="config_droidless_enable_dropbox" />
+  <java-symbol type="bool" name="config_droidless_enable_textclassification" />
+  <java-symbol type="bool" name="config_droidless_enable_textservices" />
+  <java-symbol type="bool" name="config_droidless_enable_soundtrigger" />
+  <java-symbol type="bool" name="config_droidless_enable_slice" />
+  <java-symbol type="bool" name="config_droidless_enable_people" />
+  <java-symbol type="bool" name="config_droidless_enable_system_update" />
+  <java-symbol type="bool" name="config_droidless_enable_virtualdevice" />
 </resources>

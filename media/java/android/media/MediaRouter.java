@@ -147,6 +147,9 @@ public class MediaRouter {
 
             mMediaRouterService = IMediaRouterService.Stub.asInterface(
                     ServiceManager.getService(Context.MEDIA_ROUTER_SERVICE));
+            if (mMediaRouterService == null) {
+                mMediaRouterService = new IMediaRouterService.Default();
+            }
 
             mSystemCategory = new RouteCategory(
                     R.string.default_audio_route_category_name,

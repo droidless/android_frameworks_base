@@ -7138,4 +7138,15 @@
     <bool name="config_droidless_enable_fingerprint">true</bool>
     <bool name="config_droidless_enable_face">true</bool>
     <bool name="config_droidless_enable_auth">true</bool>
+    <!-- Round 24: Tier-6 unused/telemetry services; default on, products opt out. -->
+    <bool name="config_droidless_enable_app_integrity">true</bool>
+    <bool name="config_droidless_enable_connmetrics">true</bool>
+    <bool name="config_droidless_enable_dropbox">true</bool>
+    <bool name="config_droidless_enable_textclassification">true</bool>
+    <bool name="config_droidless_enable_textservices">true</bool>
+    <bool name="config_droidless_enable_soundtrigger">true</bool>
+    <bool name="config_droidless_enable_slice">true</bool>
+    <bool name="config_droidless_enable_people">true</bool>
+    <bool name="config_droidless_enable_system_update">true</bool>
+    <bool name="config_droidless_enable_virtualdevice">true</bool>
 </resources>

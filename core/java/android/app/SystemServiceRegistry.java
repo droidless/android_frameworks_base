@@ -37,6 +37,7 @@ import android.app.ecm.EnhancedConfirmationFrameworkInitializer;
 import android.app.job.JobSchedulerFrameworkInitializer;
 import android.app.ondeviceintelligence.IOnDeviceIntelligenceManager;
 import android.app.ondeviceintelligence.OnDeviceIntelligenceManager;
+import android.app.people.IPeopleManager;
 import android.app.people.PeopleManager;
 import android.app.prediction.AppPredictionManager;
 import android.app.role.RoleFrameworkInitializer;
@@ -413,6 +414,8 @@ public final class SystemServiceRegistry {
                 return new HdmiControlManager(IHdmiControlService.Stub.asInterface(b));
             }});
 
+        // Round 24: keep the client registered; TextClassificationManagerService can be
+        // gated off and the classifier falls back to the in-process NO_OP/local path.
         registerService(Context.TEXT_CLASSIFICATION_SERVICE, TextClassificationManager.class,
                 new CachedServiceFetcher<TextClassificationManager>() {
             @Override
@@ -527,13 +530,16 @@ public final class SystemServiceRegistry {
                 return new BatteryManager(ctx, stats, registrar);
             }});
 
+        // Round 24: DropBoxManagerService can be gated off; fall back to the
+        // generated no-op stub so AMS/BootReceiver/BatteryService never NPE.
         registerService(Context.DROPBOX_SERVICE, DropBoxManager.class,
                 new CachedServiceFetcher<DropBoxManager>() {
             @Override
             public DropBoxManager createService(ContextImpl ctx) throws ServiceNotFoundException {
-                IBinder b = ServiceManager.getServiceOrThrow(Context.DROPBOX_SERVICE);
-                IDropBoxManagerService service = IDropBoxManagerService.Stub.asInterface(b);
-                return new DropBoxManager(ctx, service);
+                IDropBoxManagerService service = IDropBoxManagerService.Stub.asInterface(
+                        ServiceManager.getService(Context.DROPBOX_SERVICE));
+                return new DropBoxManager(ctx,
+                        service != null ? service : new IDropBoxManagerService.Default());
             }});
 
         if (Resources.getSystem().getBoolean(
@@ -584,6 +590,8 @@ public final class SystemServiceRegistry {
                 return InputMethodManager.forContext(ctx.getOuterContext());
             }});
 
+        // Round 24: keep the client registered; TextServicesManagerService can be
+        // gated off and TextServicesManager falls back to a no-op stub binder.
         registerService(Context.TEXT_SERVICES_MANAGER_SERVICE, TextServicesManager.class,
                 new CachedServiceFetcher<TextServicesManager>() {
             @Override
@@ -638,11 +646,15 @@ public final class SystemServiceRegistry {
                     ctx.mMainThread.getHandler());
             }});
 
+        // Round 24: PeopleService optional; provide a no-op IPeopleManager stub.
         registerService(Context.PEOPLE_SERVICE, PeopleManager.class,
                 new CachedServiceFetcher<PeopleManager>() {
             @Override
             public PeopleManager createService(ContextImpl ctx) throws ServiceNotFoundException {
-                return new PeopleManager(ctx);
+                IPeopleManager service = IPeopleManager.Stub.asInterface(
+                        ServiceManager.getService(Context.PEOPLE_SERVICE));
+                return new PeopleManager(ctx,
+                        service != null ? service : new IPeopleManager.Default());
             }});
 
         registerService(Context.POWER_SERVICE, PowerManager.class,
@@ -731,15 +743,18 @@ public final class SystemServiceRegistry {
                 return new StorageStatsManager(ctx, service);
             }});
 
+        // Round 24: SystemUpdateManagerService is optional; use a no-op stub.
         registerService(Context.SYSTEM_UPDATE_SERVICE, SystemUpdateManager.class,
                 new CachedServiceFetcher<SystemUpdateManager>() {
                     @Override
                     public SystemUpdateManager createService(ContextImpl ctx)
                             throws ServiceNotFoundException {
-                        IBinder b = ServiceManager.getServiceOrThrow(
-                                Context.SYSTEM_UPDATE_SERVICE);
-                        ISystemUpdateManager service = ISystemUpdateManager.Stub.asInterface(b);
-                        return new SystemUpdateManager(service);
+                        ISystemUpdateManager service =
+                                ISystemUpdateManager.Stub.asInterface(
+                                        ServiceManager.getService(
+                                                Context.SYSTEM_UPDATE_SERVICE));
+                        return new SystemUpdateManager(service != null ? service :
+                                new ISystemUpdateManager.Default());
                     }});
 
         registerService(Context.SYSTEM_CONFIG_SERVICE, SystemConfigManager.class,
@@ -914,30 +929,27 @@ public final class SystemServiceRegistry {
                 return new PrintManager(ctx.getOuterContext(), service, userId, appId);
             }});
 
-        if (Resources.getSystem().getBoolean(
-                R.bool.config_droidless_enable_companion_device)) {
-            registerService(Context.COMPANION_DEVICE_SERVICE, CompanionDeviceManager.class,
-                    new CachedServiceFetcher<CompanionDeviceManager>() {
-                @Override
-                public CompanionDeviceManager createService(ContextImpl ctx)
-                        throws ServiceNotFoundException {
-                    ICompanionDeviceManager service = null;
-                    // If the feature not present, don't try to look up every time
-                    if (ctx.getPackageManager().hasSystemFeature(
-                            PackageManager.FEATURE_COMPANION_DEVICE_SETUP)) {
-                        service = ICompanionDeviceManager.Stub.asInterface(
-                                ServiceManager.getServiceOrThrow(Context.COMPANION_DEVICE_SERVICE));
-                    }
-                    return new CompanionDeviceManager(service, ctx.getOuterContext());
-                }});
-        }
+        // Round 24: CompanionDeviceManagerService can be gated off; the client
+        // always resolves and falls back to the generated no-op stub binder.
+        registerService(Context.COMPANION_DEVICE_SERVICE, CompanionDeviceManager.class,
+                new CachedServiceFetcher<CompanionDeviceManager>() {
+            @Override
+            public CompanionDeviceManager createService(ContextImpl ctx)
+                    throws ServiceNotFoundException {
+                ICompanionDeviceManager service = ICompanionDeviceManager.Stub.asInterface(
+                        ServiceManager.getService(Context.COMPANION_DEVICE_SERVICE));
+                if (service == null) service = new ICompanionDeviceManager.Default();
+                return new CompanionDeviceManager(service, ctx.getOuterContext());
+            }});
 
         registerService(Context.VIRTUAL_DEVICE_SERVICE, VirtualDeviceManager.class,
                 new CachedServiceFetcher<VirtualDeviceManager>() {
             @Override
             public VirtualDeviceManager createService(ContextImpl ctx)
                     throws ServiceNotFoundException {
-                if (!ctx.getResources().getBoolean(R.bool.config_enableVirtualDeviceManager)) {
+                if (!ctx.getResources().getBoolean(R.bool.config_enableVirtualDeviceManager)
+                        || !Resources.getSystem().getBoolean(
+                                R.bool.config_droidless_enable_virtualdevice)) {
                     return null;
                 }
 
@@ -1150,13 +1162,17 @@ public final class SystemServiceRegistry {
                 return new HardwarePropertiesManager(ctx, service);
             }});
 
-        registerService(Context.SOUND_TRIGGER_SERVICE, SoundTriggerManager.class,
-                new CachedServiceFetcher<SoundTriggerManager>() {
-            @Override
-            public SoundTriggerManager createService(ContextImpl ctx) throws ServiceNotFoundException {
-                IBinder b = ServiceManager.getServiceOrThrow(Context.SOUND_TRIGGER_SERVICE);
-                return new SoundTriggerManager(ctx, ISoundTriggerService.Stub.asInterface(b));
-            }});
+        if (Resources.getSystem().getBoolean(
+                R.bool.config_droidless_enable_soundtrigger)) {
+            registerService(Context.SOUND_TRIGGER_SERVICE, SoundTriggerManager.class,
+                    new CachedServiceFetcher<SoundTriggerManager>() {
+                @Override
+                public SoundTriggerManager createService(ContextImpl ctx)
+                        throws ServiceNotFoundException {
+                    IBinder b = ServiceManager.getServiceOrThrow(Context.SOUND_TRIGGER_SERVICE);
+                    return new SoundTriggerManager(ctx, ISoundTriggerService.Stub.asInterface(b));
+                }});
+        }
 
         registerService(Context.SHORTCUT_SERVICE, ShortcutManager.class,
                 new CachedServiceFetcher<ShortcutManager>() {
@@ -1233,18 +1249,17 @@ public final class SystemServiceRegistry {
                     }});
         }
 
-        if (Resources.getSystem().getBoolean(
-                R.bool.config_droidless_enable_autofill)) {
-            registerService(Context.AUTOFILL_MANAGER_SERVICE, AutofillManager.class,
-                    new CachedServiceFetcher<AutofillManager>() {
-                @Override
-                public AutofillManager createService(ContextImpl ctx) throws ServiceNotFoundException {
-                    // Get the services without throwing as this is an optional feature
-                    IBinder b = ServiceManager.getService(Context.AUTOFILL_MANAGER_SERVICE);
-                    IAutoFillManager service = IAutoFillManager.Stub.asInterface(b);
-                    return new AutofillManager(ctx.getOuterContext(), service);
-                }});
-        }
+        // Round 24: AutofillManagerService can be gated off; fall back to no-op stub.
+        registerService(Context.AUTOFILL_MANAGER_SERVICE, AutofillManager.class,
+                new CachedServiceFetcher<AutofillManager>() {
+            @Override
+            public AutofillManager createService(ContextImpl ctx) throws ServiceNotFoundException {
+                // Get the services without throwing as this is an optional feature
+                IBinder b = ServiceManager.getService(Context.AUTOFILL_MANAGER_SERVICE);
+                IAutoFillManager service = IAutoFillManager.Stub.asInterface(b);
+                return new AutofillManager(ctx.getOuterContext(),
+                        service != null ? service : new IAutoFillManager.Default());
+            }});
 
         if (Resources.getSystem().getBoolean(
                 R.bool.config_droidless_enable_credential)) {
@@ -1411,15 +1426,18 @@ public final class SystemServiceRegistry {
                     }
                 });
 
-        registerService(Context.SLICE_SERVICE, SliceManager.class,
-                new CachedServiceFetcher<SliceManager>() {
-                    @Override
-                    public SliceManager createService(ContextImpl ctx)
-                            throws ServiceNotFoundException {
-                        return new SliceManager(ctx.getOuterContext(),
-                                ctx.mMainThread.getHandler());
-                    }
-            });
+        if (Resources.getSystem().getBoolean(
+                R.bool.config_droidless_enable_slice)) {
+            registerService(Context.SLICE_SERVICE, SliceManager.class,
+                    new CachedServiceFetcher<SliceManager>() {
+                        @Override
+                        public SliceManager createService(ContextImpl ctx)
+                                throws ServiceNotFoundException {
+                            return new SliceManager(ctx.getOuterContext(),
+                                    ctx.mMainThread.getHandler());
+                        }
+                });
+        }
 
         registerService(Context.TIME_DETECTOR_SERVICE, TimeDetector.class,
                 new CachedServiceFetcher<TimeDetector>() {
@@ -1569,13 +1587,18 @@ public final class SystemServiceRegistry {
                     }});
 
         //CHECKSTYLE:ON IndentationCheck
+        // Round 24: AppIntegrityManagerService can be disabled; return a no-op stub.
         registerService(Context.APP_INTEGRITY_SERVICE, AppIntegrityManager.class,
                 new CachedServiceFetcher<AppIntegrityManager>() {
                     @Override
                     public AppIntegrityManager createService(ContextImpl ctx)
                             throws ServiceNotFoundException {
-                        IBinder b = ServiceManager.getServiceOrThrow(Context.APP_INTEGRITY_SERVICE);
-                        return new AppIntegrityManager(IAppIntegrityManager.Stub.asInterface(b));
+                        IAppIntegrityManager service =
+                                IAppIntegrityManager.Stub.asInterface(
+                                        ServiceManager.getService(
+                                                Context.APP_INTEGRITY_SERVICE));
+                        return new AppIntegrityManager(service != null ? service :
+                                new IAppIntegrityManager.Default());
                     }});
         if (Resources.getSystem().getBoolean(
                 R.bool.config_droidless_enable_app_hibernation)) {

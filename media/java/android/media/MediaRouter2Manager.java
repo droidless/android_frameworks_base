@@ -122,8 +122,10 @@ public final class MediaRouter2Manager {
 
     private MediaRouter2Manager(Context context) {
         mContext = context.getApplicationContext();
-        mMediaRouterService = IMediaRouterService.Stub.asInterface(
+        // Round 24: MediaRouterService can be gated off; use a no-op stub binder.
+        IMediaRouterService srv = IMediaRouterService.Stub.asInterface(
                 ServiceManager.getService(Context.MEDIA_ROUTER_SERVICE));
+        mMediaRouterService = (srv != null) ? srv : new IMediaRouterService.Default();
         mMediaSessionManager = (MediaSessionManager) context
                 .getSystemService(Context.MEDIA_SESSION_SERVICE);
         mHandler = new Handler(context.getMainLooper());

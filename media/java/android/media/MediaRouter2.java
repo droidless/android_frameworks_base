@@ -620,6 +620,7 @@ public final class MediaRouter2 {
         mMediaRouterService =
                 IMediaRouterService.Stub.asInterface(
                         ServiceManager.getService(Context.MEDIA_ROUTER_SERVICE));
+        if (mMediaRouterService == null) mMediaRouterService = new IMediaRouterService.Default();
         mImpl = new LocalMediaRouter2Impl(mContext.getPackageName());
         mHandler = new Handler(Looper.getMainLooper());
 
@@ -640,6 +641,7 @@ public final class MediaRouter2 {
         mMediaRouterService =
                 IMediaRouterService.Stub.asInterface(
                         ServiceManager.getService(Context.MEDIA_ROUTER_SERVICE));
+        if (mMediaRouterService == null) mMediaRouterService = new IMediaRouterService.Default();
 
         loadSystemRoutes(/* isProxyRouter */ true);
 

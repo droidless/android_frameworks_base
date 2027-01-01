@@ -67,8 +67,10 @@ public final class SystemTextClassifier implements TextClassifier {
             Context context,
             TextClassificationConstants settings,
             boolean useDefault) throws ServiceManager.ServiceNotFoundException {
-        mManagerService = ITextClassifierService.Stub.asInterface(
-                ServiceManager.getServiceOrThrow(Context.TEXT_CLASSIFICATION_SERVICE));
+        // Round 24: TextClassificationManagerService can be disabled.
+        ITextClassifierService tc = ITextClassifierService.Stub.asInterface(
+                ServiceManager.getService(Context.TEXT_CLASSIFICATION_SERVICE));
+        mManagerService = (tc != null) ? tc : new ITextClassifierService.Default();
         mSettings = Objects.requireNonNull(settings);
         mFallback = TextClassifier.NO_OP;
         // NOTE: Always set this before sending a request to the manager service otherwise the

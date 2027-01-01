@@ -117,8 +117,10 @@ public class SliceManager {
      */
     public SliceManager(Context context, Handler handler) throws ServiceNotFoundException {
         mContext = context;
-        mService = ISliceManager.Stub.asInterface(
-                ServiceManager.getServiceOrThrow(Context.SLICE_SERVICE));
+        // Round 24: SliceManagerService can be disabled by product config.
+        ISliceManager srv = ISliceManager.Stub.asInterface(
+                ServiceManager.getService(Context.SLICE_SERVICE));
+        mService = (srv != null) ? srv : new ISliceManager.Default();
     }
 
     /**

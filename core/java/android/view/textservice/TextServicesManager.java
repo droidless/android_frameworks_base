@@ -101,8 +101,10 @@ public final class TextServicesManager {
 
     private TextServicesManager(@UserIdInt int userId,
             @Nullable InputMethodManager inputMethodManager) throws ServiceNotFoundException {
-        mService = ITextServicesManager.Stub.asInterface(
-                ServiceManager.getServiceOrThrow(Context.TEXT_SERVICES_MANAGER_SERVICE));
+        // Round 24: TextServicesManagerService can be disabled by product config.
+        ITextServicesManager srv = ITextServicesManager.Stub.asInterface(
+                ServiceManager.getService(Context.TEXT_SERVICES_MANAGER_SERVICE));
+        mService = (srv != null) ? srv : new ITextServicesManager.Default();
         mUserId = userId;
         mInputMethodManager = inputMethodManager;
     }
