@@ -231,6 +231,10 @@ public class KeyguardSliceProvider extends SliceProvider implements
             }
         } catch (IllegalStateException e) {
             Log.w(TAG, "Could not initialize slice", e);
+        } catch (IllegalArgumentException e) {
+            // Round 24: SliceManagerService can be disabled; ListBuilder rejects an empty spec set.
+            Log.w(TAG, "No slice specs available, skipping keyguard slice", e);
+            return null;
         } finally {
             Trace.endSection();
         }
