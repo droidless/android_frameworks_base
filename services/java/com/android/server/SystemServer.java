@@ -1126,10 +1126,14 @@ public final class SystemServer implements Dumpable {
         mSystemServiceManager.startService(UriGrantsManagerService.Lifecycle.class);
         t.traceEnd();
 
-        t.traceBegin("StartPowerStatsService");
-        // Tracks rail data to be used for power statistics.
-        mSystemServiceManager.startService(PowerStatsService.class);
-        t.traceEnd();
+        // Round 25: PowerStatsService has no consumer on this target (telemetry).
+        if (mSystemContext.getResources().getBoolean(
+                R.bool.config_droidless_enable_powerstats)) {
+            t.traceBegin("StartPowerStatsService");
+            // Tracks rail data to be used for power statistics.
+            mSystemServiceManager.startService(PowerStatsService.class);
+            t.traceEnd();
+        }
 
         t.traceBegin("StartIStatsService");
         startIStatsService();
@@ -1422,9 +1426,12 @@ public final class SystemServer implements Dumpable {
         t.traceEnd();
 
         // Handles system process requests for remotely provisioned keys & data.
-        t.traceBegin("StartRemoteProvisioningService");
-        mSystemServiceManager.startService(RemoteProvisioningService.class);
-        t.traceEnd();
+        if (mSystemContext.getResources().getBoolean(
+                R.bool.config_droidless_enable_remote_provisioning)) {
+            t.traceBegin("StartRemoteProvisioningService");
+            mSystemServiceManager.startService(RemoteProvisioningService.class);
+            t.traceEnd();
+        }
 
         // TODO(b/277600174): Start CpuMonitorService on all builds and not just on debuggable
         // builds once the Android JobScheduler starts using this service.
@@ -1844,13 +1851,16 @@ public final class SystemServer implements Dumpable {
         }
         t.traceEnd();
 
-        t.traceBegin("StartGrammarInflectionService");
-        try {
-            mSystemServiceManager.startService(GrammaticalInflectionService.class);
-        } catch (Throwable e) {
-            reportWtf("starting GrammarInflectionService service", e);
+        if (mSystemContext.getResources().getBoolean(
+                R.bool.config_droidless_enable_grammatical_inflection)) {
+            t.traceBegin("StartGrammarInflectionService");
+            try {
+                mSystemServiceManager.startService(GrammaticalInflectionService.class);
+            } catch (Throwable e) {
+                reportWtf("starting GrammarInflectionService service", e);
+            }
+            t.traceEnd();
         }
-        t.traceEnd();
 
         t.traceBegin("StartAppHibernationService");
         if (mSystemContext.getResources().getBoolean(
@@ -2295,7 +2305,8 @@ public final class SystemServer implements Dumpable {
                 t.traceEnd();
             }
 
-            if (!isWatch) {
+            if (!isWatch && context.getResources().getBoolean(
+                    R.bool.config_droidless_enable_search)) {
                 t.traceBegin("StartSearchManagerService");
                 try {
                     mSystemServiceManager.startService(SearchManagerService.Lifecycle.class);
@@ -2345,7 +2356,8 @@ public final class SystemServer implements Dumpable {
                 t.traceEnd();
             }
 
-            if (!isTv) {
+            if (!isTv && context.getResources().getBoolean(
+                    R.bool.config_droidless_enable_dock_observer)) {
                 t.traceBegin("StartDockObserver");
                 mSystemServiceManager.startService(DockObserver.class);
                 t.traceEnd();
@@ -2369,7 +2381,9 @@ public final class SystemServer implements Dumpable {
                 t.traceEnd();
             }
 
-            if (mPackageManager.hasSystemFeature(PackageManager.FEATURE_MIDI)) {
+            if (mPackageManager.hasSystemFeature(PackageManager.FEATURE_MIDI)
+                    && context.getResources().getBoolean(
+                            R.bool.config_droidless_enable_midi)) {
                 // Start MIDI Manager service
                 t.traceBegin("StartMidiManager");
                 mSystemServiceManager.startService(MidiService.Lifecycle.class);
@@ -2558,9 +2572,13 @@ public final class SystemServer implements Dumpable {
                 t.traceEnd();
             }
 
-            t.traceBegin("StartAttestationVerificationService");
-            mSystemServiceManager.startService(AttestationVerificationManagerService.class);
-            t.traceEnd();
+            if (mSystemContext.getResources().getBoolean(
+                    R.bool.config_droidless_enable_attestation_verification)) {
+                t.traceBegin("StartAttestationVerificationService");
+                mSystemServiceManager.startService(
+                        AttestationVerificationManagerService.class);
+                t.traceEnd();
+            }
 
             if (mSystemContext.getResources().getBoolean(
                     R.bool.config_droidless_enable_companion_device)) {
@@ -2579,9 +2597,12 @@ public final class SystemServer implements Dumpable {
                 t.traceEnd();
             }
 
-            t.traceBegin("StartRestrictionManager");
-            mSystemServiceManager.startService(RestrictionsManagerService.class);
-            t.traceEnd();
+            if (mSystemContext.getResources().getBoolean(
+                    R.bool.config_droidless_enable_restrictions)) {
+                t.traceBegin("StartRestrictionManager");
+                mSystemServiceManager.startService(RestrictionsManagerService.class);
+                t.traceEnd();
+            }
 
             t.traceBegin("StartMediaSessionService");
             mSystemServiceManager.startService(MediaSessionService.class);
@@ -2683,7 +2704,11 @@ public final class SystemServer implements Dumpable {
                 t.traceEnd();
             }
 
-            if (android.adaptiveauth.Flags.enableAdaptiveAuth()) {
+            // Round 25: AdaptiveAuthService requires a live BiometricManager/AuthService;
+            // gate it together with the biometric stack so no NullPointer at boot.
+            if (android.adaptiveauth.Flags.enableAdaptiveAuth()
+                    && mSystemContext.getResources().getBoolean(
+                            R.bool.config_droidless_enable_biometric)) {
                 t.traceBegin("StartAdaptiveAuthService");
                 mSystemServiceManager.startService(AdaptiveAuthService.class);
                 t.traceEnd();

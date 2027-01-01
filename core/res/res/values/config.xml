@@ -7149,4 +7149,13 @@
     <bool name="config_droidless_enable_people">true</bool>
     <bool name="config_droidless_enable_system_update">true</bool>
     <bool name="config_droidless_enable_virtualdevice">true</bool>
+    <!-- Round 25: Tier-7 optional services disabled on Cuttlefish. -->
+    <bool name="config_droidless_enable_powerstats">true</bool>
+    <bool name="config_droidless_enable_remote_provisioning">true</bool>
+    <bool name="config_droidless_enable_search">true</bool>
+    <bool name="config_droidless_enable_dock_observer">true</bool>
+    <bool name="config_droidless_enable_midi">true</bool>
+    <bool name="config_droidless_enable_grammatical_inflection">true</bool>
+    <bool name="config_droidless_enable_attestation_verification">true</bool>
+    <bool name="config_droidless_enable_restrictions">true</bool>
 </resources>

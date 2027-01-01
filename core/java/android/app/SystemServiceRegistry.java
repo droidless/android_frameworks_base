@@ -905,13 +905,15 @@ public final class SystemServiceRegistry {
                 return new LauncherApps(ctx);
             }});
 
+        // Round 25: RestrictionsManagerService can be gated off; use a no-op stub.
         registerService(Context.RESTRICTIONS_SERVICE, RestrictionsManager.class,
                 new CachedServiceFetcher<RestrictionsManager>() {
             @Override
             public RestrictionsManager createService(ContextImpl ctx) throws ServiceNotFoundException {
-                IBinder b = ServiceManager.getServiceOrThrow(Context.RESTRICTIONS_SERVICE);
-                IRestrictionsManager service = IRestrictionsManager.Stub.asInterface(b);
-                return new RestrictionsManager(ctx, service);
+                IRestrictionsManager service = IRestrictionsManager.Stub.asInterface(
+                        ServiceManager.getService(Context.RESTRICTIONS_SERVICE));
+                return new RestrictionsManager(ctx,
+                        service != null ? service : new IRestrictionsManager.Default());
             }});
 
         registerService(Context.PRINT_SERVICE, PrintManager.class,
@@ -974,33 +976,29 @@ public final class SystemServiceRegistry {
                 return new TrustManager(b);
             }});
 
+        // Round 25: FingerprintService can be gated off; fall back to the
+        // generated no-op IFingerprintService.Default() stub.
         registerService(Context.FINGERPRINT_SERVICE, FingerprintManager.class,
                 new CachedServiceFetcher<FingerprintManager>() {
             @Override
             public FingerprintManager createService(ContextImpl ctx) throws ServiceNotFoundException {
-                final IBinder binder;
-                if (ctx.getApplicationInfo().targetSdkVersion >= Build.VERSION_CODES.O) {
-                    binder = ServiceManager.getServiceOrThrow(Context.FINGERPRINT_SERVICE);
-                } else {
-                    binder = ServiceManager.getService(Context.FINGERPRINT_SERVICE);
-                }
-                IFingerprintService service = IFingerprintService.Stub.asInterface(binder);
-                return new FingerprintManager(ctx.getOuterContext(), service);
+                IFingerprintService service = IFingerprintService.Stub.asInterface(
+                        ServiceManager.getService(Context.FINGERPRINT_SERVICE));
+                return new FingerprintManager(ctx.getOuterContext(),
+                        service != null ? service : new IFingerprintService.Default());
             }});
 
+        // Round 25: FaceService can be gated off; fall back to the
+        // generated no-op IFaceService.Default() stub.
         registerService(Context.FACE_SERVICE, FaceManager.class,
                 new CachedServiceFetcher<FaceManager>() {
                     @Override
                     public FaceManager createService(ContextImpl ctx)
                             throws ServiceNotFoundException {
-                        final IBinder binder;
-                        if (ctx.getApplicationInfo().targetSdkVersion >= Build.VERSION_CODES.O) {
-                            binder = ServiceManager.getServiceOrThrow(Context.FACE_SERVICE);
-                        } else {
-                            binder = ServiceManager.getService(Context.FACE_SERVICE);
-                        }
-                        IFaceService service = IFaceService.Stub.asInterface(binder);
-                        return new FaceManager(ctx.getOuterContext(), service);
+                        IFaceService service = IFaceService.Stub.asInterface(
+                                ServiceManager.getService(Context.FACE_SERVICE));
+                        return new FaceManager(ctx.getOuterContext(),
+                                service != null ? service : new IFaceService.Default());
                     }
                 });
 
@@ -1016,16 +1014,18 @@ public final class SystemServiceRegistry {
                     }
                 });
 
+        // Round 25: AuthService/BiometricService can be gated off; fall back
+        // to the generated no-op IAuthService.Default() stub so callers never
+        // receive a null service and AdaptiveAuthService cannot NPE at boot.
         registerService(Context.BIOMETRIC_SERVICE, BiometricManager.class,
                 new CachedServiceFetcher<BiometricManager>() {
                     @Override
                     public BiometricManager createService(ContextImpl ctx)
                             throws ServiceNotFoundException {
-                        final IBinder binder =
-                                ServiceManager.getServiceOrThrow(Context.AUTH_SERVICE);
-                        final IAuthService service =
-                                IAuthService.Stub.asInterface(binder);
-                        return new BiometricManager(ctx.getOuterContext(), service);
+                        IAuthService service = IAuthService.Stub.asInterface(
+                                ServiceManager.getService(Context.AUTH_SERVICE));
+                        return new BiometricManager(ctx.getOuterContext(),
+                                service != null ? service : new IAuthService.Default());
                     }
                 });
 
@@ -1135,12 +1135,14 @@ public final class SystemServiceRegistry {
                         IAppWidgetService.Stub.asInterface(b));
             }});
 
+        // Round 25: MidiService can be gated off; fall back to a no-op stub.
         registerService(Context.MIDI_SERVICE, MidiManager.class,
                 new CachedServiceFetcher<MidiManager>() {
             @Override
             public MidiManager createService(ContextImpl ctx) throws ServiceNotFoundException {
-                IBinder b = ServiceManager.getServiceOrThrow(Context.MIDI_SERVICE);
-                return new MidiManager(IMidiManager.Stub.asInterface(b));
+                IMidiManager service = IMidiManager.Stub.asInterface(
+                        ServiceManager.getService(Context.MIDI_SERVICE));
+                return new MidiManager(service != null ? service : new IMidiManager.Default());
             }});
 
         registerService(Context.RADIO_SERVICE, RadioManager.class,
@@ -1719,15 +1721,19 @@ public final class SystemServiceRegistry {
                     });
         }
 
+        // Round 25: GrammaticalInflectionService can be gated off; no-op stub.
         registerService(Context.GRAMMATICAL_INFLECTION_SERVICE, GrammaticalInflectionManager.class,
                 new CachedServiceFetcher<GrammaticalInflectionManager>() {
                     @Override
                     public GrammaticalInflectionManager createService(ContextImpl ctx)
                             throws ServiceNotFoundException {
-                        return new GrammaticalInflectionManager(ctx,
+                        IGrammaticalInflectionManager service =
                                 IGrammaticalInflectionManager.Stub.asInterface(
-                                        ServiceManager.getServiceOrThrow(
-                                                Context.GRAMMATICAL_INFLECTION_SERVICE)));
+                                        ServiceManager.getService(
+                                                Context.GRAMMATICAL_INFLECTION_SERVICE));
+                        return new GrammaticalInflectionManager(ctx,
+                                service != null ? service
+                                        : new IGrammaticalInflectionManager.Default());
                     }});
 
         registerService(Context.SHARED_CONNECTIVITY_SERVICE, SharedConnectivityManager.class,

@@ -5585,4 +5585,12 @@
   <java-symbol type="bool" name="config_droidless_enable_people" />
   <java-symbol type="bool" name="config_droidless_enable_system_update" />
   <java-symbol type="bool" name="config_droidless_enable_virtualdevice" />
+  <java-symbol type="bool" name="config_droidless_enable_powerstats" />
+  <java-symbol type="bool" name="config_droidless_enable_remote_provisioning" />
+  <java-symbol type="bool" name="config_droidless_enable_search" />
+  <java-symbol type="bool" name="config_droidless_enable_dock_observer" />
+  <java-symbol type="bool" name="config_droidless_enable_midi" />
+  <java-symbol type="bool" name="config_droidless_enable_grammatical_inflection" />
+  <java-symbol type="bool" name="config_droidless_enable_attestation_verification" />
+  <java-symbol type="bool" name="config_droidless_enable_restrictions" />
 </resources>
