@@ -189,8 +189,12 @@ public class SliceManager {
      */
     public @NonNull Set<SliceSpec> getPinnedSpecs(Uri uri) {
         try {
-            return new ArraySet<>(Arrays.asList(mService.getPinnedSpecs(uri,
-                    mContext.getPackageName())));
+            SliceSpec[] specs = mService.getPinnedSpecs(uri, mContext.getPackageName());
+            // A stub or legacy service may return no array; callers expect a set.
+            if (specs == null) {
+                return new ArraySet<>();
+            }
+            return new ArraySet<>(Arrays.asList(specs));
         } catch (RemoteException e) {
             throw e.rethrowFromSystemServer();
         }
@@ -202,7 +206,11 @@ public class SliceManager {
      */
     public @NonNull List<Uri> getPinnedSlices() {
         try {
-            return Arrays.asList(mService.getPinnedSlices(mContext.getPackageName()));
+            Uri[] slices = mService.getPinnedSlices(mContext.getPackageName());
+            if (slices == null) {
+                return new ArrayList<>();
+            }
+            return Arrays.asList(slices);
         } catch (RemoteException e) {
             throw e.rethrowFromSystemServer();
         }
