@@ -947,14 +947,12 @@ public final class SystemServiceRegistry {
             @Override
             public VirtualDeviceManager createService(ContextImpl ctx)
                     throws ServiceNotFoundException {
-                if (!ctx.getResources().getBoolean(R.bool.config_enableVirtualDeviceManager)
-                        || !Resources.getSystem().getBoolean(
-                                R.bool.config_droidless_enable_virtualdevice)) {
-                    return null;
-                }
-
                 IVirtualDeviceManager service = IVirtualDeviceManager.Stub.asInterface(
-                        ServiceManager.getServiceOrThrow(Context.VIRTUAL_DEVICE_SERVICE));
+                        ServiceManager.getService(Context.VIRTUAL_DEVICE_SERVICE));
+                if (service == null) {
+                    service = new IVirtualDeviceManager.Default();
+                }
+                // VirtualDeviceManager tolerates a null service; keep its Dagger provider non-null.
                 return new VirtualDeviceManager(service, ctx.getOuterContext());
             }});
 
