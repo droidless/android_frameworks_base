@@ -1809,9 +1809,10 @@ final class UiModeManagerService extends SystemService {
     }
 
     private boolean shouldApplyAutomaticChangesImmediately() {
+        boolean dreaming = mDreamManagerInternal != null && mDreamManagerInternal.isDreaming();
         return mCar || !mPowerManager.isInteractive()
                 || mNightModeCustomType == MODE_NIGHT_CUSTOM_TYPE_BEDTIME
-                || mDreamManagerInternal.isDreaming();
+                || dreaming;
     }
 
     private void scheduleNextCustomTimeListener() {

@@ -1233,28 +1233,34 @@ public final class SystemServiceRegistry {
                     }});
         }
 
-        registerService(Context.AUTOFILL_MANAGER_SERVICE, AutofillManager.class,
-                new CachedServiceFetcher<AutofillManager>() {
-            @Override
-            public AutofillManager createService(ContextImpl ctx) throws ServiceNotFoundException {
-                // Get the services without throwing as this is an optional feature
-                IBinder b = ServiceManager.getService(Context.AUTOFILL_MANAGER_SERVICE);
-                IAutoFillManager service = IAutoFillManager.Stub.asInterface(b);
-                return new AutofillManager(ctx.getOuterContext(), service);
-            }});
+        if (Resources.getSystem().getBoolean(
+                R.bool.config_droidless_enable_autofill)) {
+            registerService(Context.AUTOFILL_MANAGER_SERVICE, AutofillManager.class,
+                    new CachedServiceFetcher<AutofillManager>() {
+                @Override
+                public AutofillManager createService(ContextImpl ctx) throws ServiceNotFoundException {
+                    // Get the services without throwing as this is an optional feature
+                    IBinder b = ServiceManager.getService(Context.AUTOFILL_MANAGER_SERVICE);
+                    IAutoFillManager service = IAutoFillManager.Stub.asInterface(b);
+                    return new AutofillManager(ctx.getOuterContext(), service);
+                }});
+        }
 
-        registerService(Context.CREDENTIAL_SERVICE, CredentialManager.class,
-                new CachedServiceFetcher<CredentialManager>() {
-                    @Override
-                    public CredentialManager createService(ContextImpl ctx)
-                            throws ServiceNotFoundException {
-                        IBinder b = ServiceManager.getService(Context.CREDENTIAL_SERVICE);
-                        ICredentialManager service = ICredentialManager.Stub.asInterface(b);
-                        if (service != null) {
-                            return new CredentialManager(ctx.getOuterContext(), service);
-                        }
-                        return null;
-                    }});
+        if (Resources.getSystem().getBoolean(
+                R.bool.config_droidless_enable_credential)) {
+            registerService(Context.CREDENTIAL_SERVICE, CredentialManager.class,
+                    new CachedServiceFetcher<CredentialManager>() {
+                @Override
+                public CredentialManager createService(ContextImpl ctx)
+                        throws ServiceNotFoundException {
+                    IBinder b = ServiceManager.getService(Context.CREDENTIAL_SERVICE);
+                    ICredentialManager service = ICredentialManager.Stub.asInterface(b);
+                    if (service != null) {
+                        return new CredentialManager(ctx.getOuterContext(), service);
+                    }
+                    return null;
+                }});
+        }
 
         registerService(Context.MUSIC_RECOGNITION_SERVICE, MusicRecognitionManager.class,
                 new CachedServiceFetcher<MusicRecognitionManager>() {
@@ -1571,13 +1577,16 @@ public final class SystemServiceRegistry {
                         IBinder b = ServiceManager.getServiceOrThrow(Context.APP_INTEGRITY_SERVICE);
                         return new AppIntegrityManager(IAppIntegrityManager.Stub.asInterface(b));
                     }});
-        registerService(Context.APP_HIBERNATION_SERVICE, AppHibernationManager.class,
-                new CachedServiceFetcher<AppHibernationManager>() {
-                    @Override
-                    public AppHibernationManager createService(ContextImpl ctx) {
-                        IBinder b = ServiceManager.getService(Context.APP_HIBERNATION_SERVICE);
-                        return b == null ? null : new AppHibernationManager(ctx);
-                    }});
+        if (Resources.getSystem().getBoolean(
+                R.bool.config_droidless_enable_app_hibernation)) {
+            registerService(Context.APP_HIBERNATION_SERVICE, AppHibernationManager.class,
+                    new CachedServiceFetcher<AppHibernationManager>() {
+                @Override
+                public AppHibernationManager createService(ContextImpl ctx) {
+                    IBinder b = ServiceManager.getService(Context.APP_HIBERNATION_SERVICE);
+                    return b == null ? null : new AppHibernationManager(ctx);
+                }});
+        }
         if (Resources.getSystem().getBoolean(
                 R.bool.config_droidless_enable_dreams)) {
             registerService(Context.DREAM_SERVICE, DreamManager.class,

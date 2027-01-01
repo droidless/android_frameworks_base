@@ -5562,5 +5562,16 @@
   <java-symbol type="bool" name="config_droidless_enable_blob_store" />
   <java-symbol type="bool" name="config_droidless_enable_country_detector" />
   <java-symbol type="bool" name="config_droidless_enable_media_router" />
+  <!-- Round 23: Tier-5 optional service gates -->
+  <java-symbol type="bool" name="config_droidless_enable_autofill" />
+  <java-symbol type="bool" name="config_droidless_enable_credential" />
+  <java-symbol type="bool" name="config_droidless_enable_app_search" />
+  <java-symbol type="bool" name="config_droidless_enable_app_hibernation" />
+  <java-symbol type="bool" name="config_droidless_enable_location_time_zone_manager" />
+  <java-symbol type="bool" name="config_droidless_enable_graphicsstats" />
+  <java-symbol type="bool" name="config_droidless_enable_biometric" />
+  <java-symbol type="bool" name="config_droidless_enable_fingerprint" />
+  <java-symbol type="bool" name="config_droidless_enable_face" />
+  <java-symbol type="bool" name="config_droidless_enable_auth" />
   <java-symbol type="bool" name="config_droidless_enable_otadexopt" />
 </resources>

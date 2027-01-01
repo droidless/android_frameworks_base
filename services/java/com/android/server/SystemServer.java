@@ -1844,7 +1844,10 @@ public final class SystemServer implements Dumpable {
         t.traceEnd();
 
         t.traceBegin("StartAppHibernationService");
-        mSystemServiceManager.startService(AppHibernationService.class);
+        if (mSystemContext.getResources().getBoolean(
+                R.bool.config_droidless_enable_app_hibernation)) {
+            mSystemServiceManager.startService(AppHibernationService.class);
+        }
         t.traceEnd();
 
         t.traceBegin("ArtManagerLocal");
@@ -2256,7 +2259,11 @@ public final class SystemServer implements Dumpable {
 
             t.traceBegin("StartLocationTimeZoneManagerService");
             try {
-                mSystemServiceManager.startService(LocationTimeZoneManagerService.Lifecycle.class);
+                if (mSystemContext.getResources().getBoolean(
+                        R.bool.config_droidless_enable_location_time_zone_manager)) {
+                    mSystemServiceManager.startService(
+                            LocationTimeZoneManagerService.Lifecycle.class);
+                }
             } catch (Throwable e) {
                 reportWtf("starting LocationTimeZoneManagerService service", e);
             }
@@ -2510,10 +2517,13 @@ public final class SystemServer implements Dumpable {
                 t.traceEnd();
             }
 
-            t.traceBegin("AddGraphicsStatsService");
-            ServiceManager.addService(GraphicsStatsService.GRAPHICS_STATS_SERVICE,
-                    new GraphicsStatsService(context));
-            t.traceEnd();
+            if (mSystemContext.getResources().getBoolean(
+                    R.bool.config_droidless_enable_graphicsstats)) {
+                t.traceBegin("AddGraphicsStatsService");
+                ServiceManager.addService(GraphicsStatsService.GRAPHICS_STATS_SERVICE,
+                        new GraphicsStatsService(context));
+                t.traceEnd();
+            }
 
             if (CoverageService.ENABLED) {
                 t.traceBegin("AddCoverageService");
@@ -2613,34 +2623,44 @@ public final class SystemServer implements Dumpable {
             final boolean hasFeatureFingerprint
                     = mPackageManager.hasSystemFeature(PackageManager.FEATURE_FINGERPRINT);
 
-            if (hasFeatureFace) {
+            if (hasFeatureFace
+                    && mSystemContext.getResources().getBoolean(
+                            R.bool.config_droidless_enable_face)) {
                 t.traceBegin("StartFaceSensor");
                 final FaceService faceService =
                         mSystemServiceManager.startService(FaceService.class);
                 t.traceEnd();
             }
 
-            if (hasFeatureIris) {
+            if (hasFeatureIris && mSystemContext.getResources().getBoolean(
+                    R.bool.config_droidless_enable_face)) {
                 t.traceBegin("StartIrisSensor");
                 mSystemServiceManager.startService(IrisService.class);
                 t.traceEnd();
             }
 
-            if (hasFeatureFingerprint) {
+            if (hasFeatureFingerprint && mSystemContext.getResources().getBoolean(
+                    R.bool.config_droidless_enable_fingerprint)) {
                 t.traceBegin("StartFingerprintSensor");
                 final FingerprintService fingerprintService =
                         mSystemServiceManager.startService(FingerprintService.class);
                 t.traceEnd();
             }
 
-            // Start this service after all biometric sensor services are started.
-            t.traceBegin("StartBiometricService");
-            mSystemServiceManager.startService(BiometricService.class);
-            t.traceEnd();
+            if (mSystemContext.getResources().getBoolean(
+                    R.bool.config_droidless_enable_biometric)) {
+                // Start this service after all biometric sensor services are started.
+                t.traceBegin("StartBiometricService");
+                mSystemServiceManager.startService(BiometricService.class);
+                t.traceEnd();
+            }
 
-            t.traceBegin("StartAuthService");
-            mSystemServiceManager.startService(AuthService.class);
-            t.traceEnd();
+            if (mSystemContext.getResources().getBoolean(
+                    R.bool.config_droidless_enable_auth)) {
+                t.traceBegin("StartAuthService");
+                mSystemServiceManager.startService(AuthService.class);
+                t.traceEnd();
+            }
 
             if (android.adaptiveauth.Flags.enableAdaptiveAuth()) {
                 t.traceBegin("StartAdaptiveAuthService");
@@ -2852,9 +2872,12 @@ public final class SystemServer implements Dumpable {
         }
 
         if (mPackageManager.hasSystemFeature(PackageManager.FEATURE_AUTOFILL)) {
-            t.traceBegin("StartAutoFillService");
-            mSystemServiceManager.startService(AutofillManagerService.class);
-            t.traceEnd();
+            if (mSystemContext.getResources().getBoolean(
+                    R.bool.config_droidless_enable_autofill)) {
+                t.traceBegin("StartAutoFillService");
+                mSystemServiceManager.startService(AutofillManagerService.class);
+                t.traceEnd();
+            }
         }
 
         if (mPackageManager.hasSystemFeature(PackageManager.FEATURE_CREDENTIALS)) {
@@ -2865,9 +2888,12 @@ public final class SystemServer implements Dumpable {
                 if (isWatch && !android.credentials.flags.Flags.wearCredentialManagerEnabled()) {
                     Slog.d(TAG, "CredentialManager disabled on wear.");
                 } else {
-                    t.traceBegin("StartCredentialManagerService");
-                    mSystemServiceManager.startService(CredentialManagerService.class);
-                    t.traceEnd();
+                    if (mSystemContext.getResources().getBoolean(
+                            R.bool.config_droidless_enable_credential)) {
+                        t.traceBegin("StartCredentialManagerService");
+                        mSystemServiceManager.startService(CredentialManagerService.class);
+                        t.traceEnd();
+                    }
                 }
             } else {
                 Slog.d(TAG, "CredentialManager disabled.");
@@ -3053,7 +3079,10 @@ public final class SystemServer implements Dumpable {
         t.traceEnd();
 
         t.traceBegin("AppSearchModule");
-        mSystemServiceManager.startService(APPSEARCH_MODULE_LIFECYCLE_CLASS);
+        if (mSystemContext.getResources().getBoolean(
+                R.bool.config_droidless_enable_app_search)) {
+            mSystemServiceManager.startService(APPSEARCH_MODULE_LIFECYCLE_CLASS);
+        }
         t.traceEnd();
 
         if (SystemProperties.getBoolean("ro.config.isolated_compilation_enabled", false)) {
