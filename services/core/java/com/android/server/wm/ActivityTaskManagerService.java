@@ -950,8 +950,12 @@ public class ActivityTaskManagerService extends IActivityTaskManager.Stub {
             configuration.setLayoutDirection(configuration.locale);
         }
 
+        // Round 25: GrammaticalInflectionService can be gated off; fall back to
+        // NOT_SPECIFIED when the internal service is absent.
         configuration.setGrammaticalGender(
-                mGrammaticalManagerInternal.mergedFinalSystemGrammaticalGender());
+                mGrammaticalManagerInternal != null
+                        ? mGrammaticalManagerInternal.mergedFinalSystemGrammaticalGender()
+                        : Configuration.GRAMMATICAL_GENDER_NOT_SPECIFIED);
 
         synchronized (mGlobalLock) {
             mForceResizableActivities = forceResizable;
