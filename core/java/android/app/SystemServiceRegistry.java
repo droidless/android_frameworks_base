@@ -1424,18 +1424,17 @@ public final class SystemServiceRegistry {
                     }
                 });
 
-        if (Resources.getSystem().getBoolean(
-                R.bool.config_droidless_enable_slice)) {
-            registerService(Context.SLICE_SERVICE, SliceManager.class,
-                    new CachedServiceFetcher<SliceManager>() {
-                        @Override
-                        public SliceManager createService(ContextImpl ctx)
-                                throws ServiceNotFoundException {
-                            return new SliceManager(ctx.getOuterContext(),
-                                    ctx.mMainThread.getHandler());
-                        }
-                });
-        }
+        // Round 24: SliceManager must stay registered so SystemUI's SliceLiveData
+        // never gets null; the constructor falls back to ISliceManager.Default().
+        registerService(Context.SLICE_SERVICE, SliceManager.class,
+                new CachedServiceFetcher<SliceManager>() {
+                    @Override
+                    public SliceManager createService(ContextImpl ctx)
+                            throws ServiceNotFoundException {
+                        return new SliceManager(ctx.getOuterContext(),
+                                ctx.mMainThread.getHandler());
+                    }
+            });
 
         registerService(Context.TIME_DETECTOR_SERVICE, TimeDetector.class,
                 new CachedServiceFetcher<TimeDetector>() {
