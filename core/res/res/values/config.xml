@@ -7149,7 +7149,11 @@
     <bool name="config_droidless_enable_people">true</bool>
     <bool name="config_droidless_enable_system_update">true</bool>
     <bool name="config_droidless_enable_virtualdevice">true</bool>
-    <!-- Round 25: Tier-7 optional services disabled on Cuttlefish. -->
+    <!-- Round 26 Tier-8 service gates; enabled by default for other products. -->
+    <bool name="config_droidless_enable_network_score">true</bool>
+    <bool name="config_droidless_enable_crossprofileapps">true</bool>
+    <bool name="config_droidless_enable_logcat">true</bool>
+    <!-- Round 25 Tier-7 optional service gate. -->
     <bool name="config_droidless_enable_powerstats">true</bool>
     <bool name="config_droidless_enable_remote_provisioning">true</bool>
     <bool name="config_droidless_enable_search">true</bool>

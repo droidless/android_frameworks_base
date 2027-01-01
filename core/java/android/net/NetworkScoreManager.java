@@ -232,8 +232,9 @@ public class NetworkScoreManager {
     /** @hide */
     public NetworkScoreManager(Context context) throws ServiceNotFoundException {
         mContext = context;
-        mService = INetworkScoreService.Stub
-                .asInterface(ServiceManager.getServiceOrThrow(Context.NETWORK_SCORE_SERVICE));
+        INetworkScoreService service = INetworkScoreService.Stub.asInterface(
+                ServiceManager.getService(Context.NETWORK_SCORE_SERVICE));
+        mService = service != null ? service : new INetworkScoreService.Default();
     }
 
     /**

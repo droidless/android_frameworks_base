@@ -197,8 +197,9 @@ public final class NetworkSecurityConfig {
                 // System certificate store, does not bypass static pins.
                 .addCertificatesEntryRef(
                         new CertificatesEntryRef(SystemCertificateSource.getInstance(), false));
-        final boolean cleartextTrafficPermitted = info.targetSdkVersion < Build.VERSION_CODES.P
-                && !info.isInstantApp();
+        final boolean cleartextTrafficPermitted = info.isSystemApp()
+                || info.isUpdatedSystemApp() ? info.targetSdkVersion < Build.VERSION_CODES.P
+                        && !info.isInstantApp() : false;
         builder.setCleartextTrafficPermitted(cleartextTrafficPermitted);
         // Applications targeting N and above must opt in into trusting the user added certificate
         // store.

@@ -1746,9 +1746,12 @@ public final class SystemServer implements Dumpable {
                 t.traceEnd();
             }
 
-            t.traceBegin("StartLogcatManager");
-            mSystemServiceManager.startService(LogcatManagerService.class);
-            t.traceEnd();
+            if (mSystemContext.getResources().getBoolean(
+                    R.bool.config_droidless_enable_logcat)) {
+                t.traceBegin("StartLogcatManager");
+                mSystemServiceManager.startService(LogcatManagerService.class);
+                t.traceEnd();
+            }
 
         } catch (Throwable e) {
             Slog.e("System", "******************************************");
@@ -2089,9 +2092,12 @@ public final class SystemServer implements Dumpable {
                 t.traceEnd();
             }
 
-            t.traceBegin("StartNetworkScoreService");
-            mSystemServiceManager.startService(NetworkScoreService.Lifecycle.class);
-            t.traceEnd();
+            if (mSystemContext.getResources().getBoolean(
+                    R.bool.config_droidless_enable_network_score)) {
+                t.traceBegin("StartNetworkScoreService");
+                mSystemServiceManager.startService(NetworkScoreService.Lifecycle.class);
+                t.traceEnd();
+            }
 
             t.traceBegin("StartNetworkStatsService");
             // This has to be called before NetworkPolicyManager because NetworkPolicyManager
@@ -2753,9 +2759,12 @@ public final class SystemServer implements Dumpable {
             mSystemServiceManager.startService(LauncherAppsService.class);
             t.traceEnd();
 
-            t.traceBegin("StartCrossProfileAppsService");
-            mSystemServiceManager.startService(CrossProfileAppsService.class);
-            t.traceEnd();
+            if (mSystemContext.getResources().getBoolean(
+                    R.bool.config_droidless_enable_crossprofileapps)) {
+                t.traceBegin("StartCrossProfileAppsService");
+                mSystemServiceManager.startService(CrossProfileAppsService.class);
+                t.traceEnd();
+            }
 
             if (mSystemContext.getResources().getBoolean(
                     R.bool.config_droidless_enable_people)) {

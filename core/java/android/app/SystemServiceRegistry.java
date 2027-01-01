@@ -1419,10 +1419,11 @@ public final class SystemServiceRegistry {
                     @Override
                     public CrossProfileApps createService(ContextImpl ctx)
                             throws ServiceNotFoundException {
-                        IBinder b = ServiceManager.getServiceOrThrow(
+                        IBinder b = ServiceManager.getService(
                                 Context.CROSS_PROFILE_APPS_SERVICE);
-                        return new CrossProfileApps(ctx.getOuterContext(),
-                                ICrossProfileApps.Stub.asInterface(b));
+                        ICrossProfileApps service = ICrossProfileApps.Stub.asInterface(b);
+                        return new CrossProfileApps(ctx.getOuterContext(), service != null
+                                ? service : new ICrossProfileApps.Default());
                     }
                 });
 
