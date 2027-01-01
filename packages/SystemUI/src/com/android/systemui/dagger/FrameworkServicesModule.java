@@ -296,8 +296,11 @@ public class FrameworkServicesModule {
     @Provides
     @Singleton
     static IDreamManager provideIDreamManager() {
-        return IDreamManager.Stub.asInterface(
+        IDreamManager service = IDreamManager.Stub.asInterface(
                 ServiceManager.getService(DreamService.DREAM_SERVICE));
+        // Round 23: DreamManagerService can be disabled by product config; fall
+        // back to the generated no-op stub so Dagger has a non-null instance.
+        return service != null ? service : new IDreamManager.Default();
     }
 
     @Provides
