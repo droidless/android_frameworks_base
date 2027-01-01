@@ -866,9 +866,13 @@ public class AuthController implements
     }
 
     @Override
-    public void setBiometricContextListener(IBiometricContextListener listener) {
+    public void setBiometricContextListener(@Nullable IBiometricContextListener listener) {
         if (mBiometricContextListenerJob != null) {
             mBiometricContextListenerJob.cancel(null);
+            mBiometricContextListenerJob = null;
+        }
+        if (listener == null) {
+            return;
         }
         mBiometricContextListenerJob =
                 mLogContextInteractor.get().addBiometricContextListener(listener);

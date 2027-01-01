@@ -1221,7 +1221,9 @@ public class FingerprintManager implements BiometricAuthenticator, BiometricFing
             if (!mProps.isEmpty() || mService == null) {
                 return mProps;
             }
-            return mService.getSensorPropertiesInternal(mContext.getOpPackageName());
+            List<FingerprintSensorPropertiesInternal> properties =
+                    mService.getSensorPropertiesInternal(mContext.getOpPackageName());
+            return properties != null ? properties : mProps;
         } catch (RemoteException e) {
             throw e.rethrowFromSystemServer();
         }

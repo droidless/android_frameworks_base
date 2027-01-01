@@ -496,7 +496,7 @@ public class FaceManager implements BiometricAuthenticator {
     public void generateChallenge(int userId, GenerateChallengeCallback callback) {
         final List<FaceSensorPropertiesInternal> faceSensorProperties =
                 getSensorPropertiesInternal();
-        if (faceSensorProperties.isEmpty()) {
+        if (faceSensorProperties == null || faceSensorProperties.isEmpty()) {
             Slog.e(TAG, "No sensors");
             return;
         }
@@ -624,7 +624,7 @@ public class FaceManager implements BiometricAuthenticator {
     public List<Face> getEnrolledFaces(int userId) {
         final List<FaceSensorPropertiesInternal> faceSensorProperties =
                 getSensorPropertiesInternal();
-        if (faceSensorProperties.isEmpty()) {
+        if (faceSensorProperties == null || faceSensorProperties.isEmpty()) {
             Slog.e(TAG, "No sensors");
             return new ArrayList<>();
         }
@@ -671,7 +671,7 @@ public class FaceManager implements BiometricAuthenticator {
     public boolean hasEnrolledTemplates(int userId) {
         final List<FaceSensorPropertiesInternal> faceSensorProperties =
                 getSensorPropertiesInternal();
-        if (faceSensorProperties.isEmpty()) {
+        if (faceSensorProperties == null || faceSensorProperties.isEmpty()) {
             Slog.e(TAG, "No sensors");
             return false;
         }
@@ -697,7 +697,7 @@ public class FaceManager implements BiometricAuthenticator {
     public boolean isHardwareDetected() {
         final List<FaceSensorPropertiesInternal> faceSensorProperties =
                 getSensorPropertiesInternal();
-        if (faceSensorProperties.isEmpty()) {
+        if (faceSensorProperties == null || faceSensorProperties.isEmpty()) {
             Slog.e(TAG, "No sensors");
             return false;
         }
@@ -745,7 +745,9 @@ public class FaceManager implements BiometricAuthenticator {
             if (!mProps.isEmpty() || mService == null) {
                 return mProps;
             }
-            return mService.getSensorPropertiesInternal(mContext.getOpPackageName());
+            List<FaceSensorPropertiesInternal> properties =
+                    mService.getSensorPropertiesInternal(mContext.getOpPackageName());
+            return properties != null ? properties : mProps;
         } catch (RemoteException e) {
             e.rethrowFromSystemServer();
         }
