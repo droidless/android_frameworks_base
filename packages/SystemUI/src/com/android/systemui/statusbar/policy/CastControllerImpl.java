@@ -70,8 +70,11 @@ public class CastControllerImpl implements CastController {
     @Inject
     public CastControllerImpl(Context context, DumpManager dumpManager) {
         mContext = context;
+        // Round 25: MediaRouterService can be gated off; MediaRouter may be null.
         mMediaRouter = (MediaRouter) context.getSystemService(Context.MEDIA_ROUTER_SERVICE);
-        mMediaRouter.setRouterGroupId(MediaRouter.MIRRORING_GROUP_ID);
+        if (mMediaRouter != null) {
+            mMediaRouter.setRouterGroupId(MediaRouter.MIRRORING_GROUP_ID);
+        }
         mProjectionManager = (MediaProjectionManager)
                 context.getSystemService(Context.MEDIA_PROJECTION_SERVICE);
         mProjection = mProjectionManager.getActiveProjectionInfo();
@@ -116,6 +119,7 @@ public class CastControllerImpl implements CastController {
 
     @Override
     public void setDiscovering(boolean request) {
+        if (mMediaRouter == null) return;
         synchronized (mDiscoveringLock) {
             if (mDiscovering == request) return;
             mDiscovering = request;
@@ -125,6 +129,7 @@ public class CastControllerImpl implements CastController {
     }
 
     private void handleDiscoveryChangeLocked() {
+        if (mMediaRouter == null) return;
         if (mCallbackRegistered) {
             mMediaRouter.removeCallback(mMediaCallback);
             mCallbackRegistered = false;
@@ -148,7 +153,7 @@ public class CastControllerImpl implements CastController {
 
     @Override
     public void setCurrentUserId(int currentUserId) {
-        mMediaRouter.rebindAsUser(currentUserId);
+        if (mMediaRouter != null) mMediaRouter.rebindAsUser(currentUserId);
     }
 
     @Override
@@ -197,7 +202,7 @@ public class CastControllerImpl implements CastController {
         if (device == null || device.tag == null) return;
         final RouteInfo route = (RouteInfo) device.tag;
         if (DEBUG) Log.d(TAG, "startCasting: " + routeToString(route));
-        mMediaRouter.selectRoute(ROUTE_TYPE_REMOTE_DISPLAY, route);
+        if (mMediaRouter != null) mMediaRouter.selectRoute(ROUTE_TYPE_REMOTE_DISPLAY, route);
     }
 
     @Override
@@ -212,7 +217,7 @@ public class CastControllerImpl implements CastController {
                 Log.w(TAG, "Projection is no longer active: " + projection);
             }
         } else {
-            mMediaRouter.getFallbackRoute().select();
+            if (mMediaRouter != null) mMediaRouter.getFallbackRoute().select();
         }
     }
 
@@ -265,6 +270,10 @@ public class CastControllerImpl implements CastController {
     private void updateRemoteDisplays() {
         synchronized(mRoutes) {
             mRoutes.clear();
+            if (mMediaRouter == null) {
+                fireOnCastDevicesChanged();
+                return;
+            }
             final int n = mMediaRouter.getRouteCount();
             for (int i = 0; i < n; i++) {
                 final RouteInfo route = mMediaRouter.getRouteAt(i);

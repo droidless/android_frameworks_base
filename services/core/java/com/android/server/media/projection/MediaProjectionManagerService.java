@@ -206,8 +206,12 @@ public final class MediaProjectionManagerService extends SystemService
     public void onStart() {
         publishBinderService(Context.MEDIA_PROJECTION_SERVICE, new BinderService(mContext),
                 false /*allowIsolated*/);
-        mMediaRouter.addCallback(MediaRouter.ROUTE_TYPE_REMOTE_DISPLAY, mMediaRouterCallback,
-                MediaRouter.CALLBACK_FLAG_PASSIVE_DISCOVERY);
+        // Round 25: MediaRouterService can be gated off; MediaRouter then resolves
+        // to a null system service, so skip the passive cast-discovery callback.
+        if (mMediaRouter != null) {
+            mMediaRouter.addCallback(MediaRouter.ROUTE_TYPE_REMOTE_DISPLAY, mMediaRouterCallback,
+                    MediaRouter.CALLBACK_FLAG_PASSIVE_DISCOVERY);
+        }
         if (REQUIRE_FG_SERVICE_FOR_PROJECTION) {
             mActivityManagerInternal.registerProcessObserver(new IProcessObserver.Stub() {
                 @Override
@@ -234,7 +238,9 @@ public final class MediaProjectionManagerService extends SystemService
 
     @Override
     public void onUserSwitching(@Nullable TargetUser from, @NonNull TargetUser to) {
-        mMediaRouter.rebindAsUser(to.getUserIdentifier());
+        if (mMediaRouter != null) {
+            mMediaRouter.rebindAsUser(to.getUserIdentifier());
+        }
         synchronized (mLock) {
             if (mProjectionGrant != null) {
                 Slog.d(TAG, "Content Recording: Stopped MediaProjection due to user switching");
@@ -288,7 +294,9 @@ public final class MediaProjectionManagerService extends SystemService
             mProjectionGrant.stop();
         }
         if (mMediaRouteInfo != null) {
-            mMediaRouter.getFallbackRoute().select();
+            if (mMediaRouter != null) {
+                mMediaRouter.getFallbackRoute().select();
+            }
         }
         mProjectionToken = projection.asBinder();
         mProjectionGrant = projection;

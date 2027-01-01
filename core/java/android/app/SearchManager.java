@@ -557,8 +557,11 @@ public class SearchManager
     /*package*/ SearchManager(Context context, Handler handler) throws ServiceNotFoundException {
         mContext = context;
         mHandler = handler;
-        mService = ISearchManager.Stub.asInterface(
-                ServiceManager.getServiceOrThrow(Context.SEARCH_SERVICE));
+        // Round 25: SearchManagerService can be gated off; fall back to the
+        // generated no-op ISearchManager.Default() stub.
+        ISearchManager service = ISearchManager.Stub.asInterface(
+                ServiceManager.getService(Context.SEARCH_SERVICE));
+        mService = service != null ? service : new ISearchManager.Default();
     }
 
     /**
