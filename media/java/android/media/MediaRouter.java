@@ -145,10 +145,10 @@ public class MediaRouter {
 
             mDisplayService = (DisplayManager) appContext.getSystemService(Context.DISPLAY_SERVICE);
 
-            mMediaRouterService = IMediaRouterService.Stub.asInterface(
+            IMediaRouterService mrs = IMediaRouterService.Stub.asInterface(
                     ServiceManager.getService(Context.MEDIA_ROUTER_SERVICE));
-            mMediaRouterService = (mMediaRouterService != null)
-                    ? mMediaRouterService : new IMediaRouterService.Default();
+            // Round 24: MediaRouterService can be gated off; use a no-op stub binder
+            mMediaRouterService = (mrs != null) ? mrs : new IMediaRouterService.Default();
 
             mSystemCategory = new RouteCategory(
                     R.string.default_audio_route_category_name,
