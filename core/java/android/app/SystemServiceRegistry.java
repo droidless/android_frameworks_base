@@ -1587,16 +1587,16 @@ public final class SystemServiceRegistry {
                     return b == null ? null : new AppHibernationManager(ctx);
                 }});
         }
-        if (Resources.getSystem().getBoolean(
-                R.bool.config_droidless_enable_dreams)) {
-            registerService(Context.DREAM_SERVICE, DreamManager.class,
-                    new CachedServiceFetcher<DreamManager>() {
-                        @Override
-                        public DreamManager createService(ContextImpl ctx)
-                                throws ServiceNotFoundException {
-                            return new DreamManager(ctx);
-                        }});
-        }
+        // Round 23: always register the DreamManager client so callers never get
+        // a null system service; DreamManagerService itself stays gated off in
+        // SystemServer and DreamManager falls back to a no-op stub.
+        registerService(Context.DREAM_SERVICE, DreamManager.class,
+                new CachedServiceFetcher<DreamManager>() {
+                    @Override
+                    public DreamManager createService(ContextImpl ctx)
+                            throws ServiceNotFoundException {
+                        return new DreamManager(ctx);
+                    }});
         registerService(Context.DEVICE_STATE_SERVICE, DeviceStateManager.class,
                 new CachedServiceFetcher<DeviceStateManager>() {
                     @Override

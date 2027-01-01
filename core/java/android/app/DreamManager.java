@@ -47,8 +47,11 @@ public class DreamManager {
      * @hide
      */
     public DreamManager(Context context) throws ServiceManager.ServiceNotFoundException {
-        mService = IDreamManager.Stub.asInterface(
-                ServiceManager.getServiceOrThrow(DreamService.DREAM_SERVICE));
+        // Round 23: DreamManagerService can be disabled by product config; fall
+        // back to the generated no-op stub so callers always get a valid binder.
+        IDreamManager srv = IDreamManager.Stub.asInterface(
+                ServiceManager.getService(DreamService.DREAM_SERVICE));
+        mService = (srv != null) ? srv : new IDreamManager.Default();
         mContext = context;
     }
 
