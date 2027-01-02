@@ -34,6 +34,12 @@ import java.util.Set;
  * @hide
  */
 public final class NetworkSecurityConfig {
+    static boolean restrictCleartextByDefault(ApplicationInfo info) {
+        return !info.isSystemApp() && !info.isUpdatedSystemApp() && !info.isInstantApp()
+                && android.content.res.Resources.getSystem().getBoolean(
+                        com.android.internal.R.bool.config_droidless_disallow_cleartext_by_default);
+    }
+
     /** @hide */
     public static final boolean DEFAULT_CLEARTEXT_TRAFFIC_PERMITTED = true;
     /** @hide */
@@ -42,6 +48,7 @@ public final class NetworkSecurityConfig {
     public static final boolean DEFAULT_CERTIFICATE_TRANSPARENCY_VERIFICATION_REQUIRED = false;
 
     private final boolean mCleartextTrafficPermitted;
+    private final boolean mAllowLoopback;
     private final boolean mHstsEnforced;
     private final boolean mCertificateTransparencyVerificationRequired;
     private final PinSet mPins;
@@ -53,11 +60,13 @@ public final class NetworkSecurityConfig {
 
     private NetworkSecurityConfig(
             boolean cleartextTrafficPermitted,
+            boolean allowLoopback,
             boolean hstsEnforced,
             boolean certificateTransparencyVerificationRequired,
             PinSet pins,
             List<CertificatesEntryRef> certificatesEntryRefs) {
         mCleartextTrafficPermitted = cleartextTrafficPermitted;
+        mAllowLoopback = allowLoopback;
         mHstsEnforced = hstsEnforced;
         mCertificateTransparencyVerificationRequired = certificateTransparencyVerificationRequired;
         mPins = pins;
@@ -106,6 +115,12 @@ public final class NetworkSecurityConfig {
 
     public boolean isCleartextTrafficPermitted() {
         return mCleartextTrafficPermitted;
+    }
+
+    boolean isCleartextTrafficPermitted(String host) {
+        // Exact literals only. Never resolve untrusted hostnames to make this decision.
+        return mCleartextTrafficPermitted || (mAllowLoopback && ("localhost".equalsIgnoreCase(host)
+                || "127.0.0.1".equals(host) || "::1".equals(host) || "[::1]".equals(host)));
     }
 
     public boolean isHstsEnforced() {
@@ -178,7 +193,7 @@ public final class NetworkSecurityConfig {
      * The default configuration has the following properties:
      * <ol>
      * <li>If the application targets API level 27 (Android O MR1) or lower then cleartext traffic
-     * is allowed by default.</li>
+     * is allowed by default unless product policy restricts third-party apps.</li>
      * <li>Cleartext traffic is not permitted for ephemeral apps.</li>
      * <li>HSTS is not enforced.</li>
      * <li>No certificate pinning is used.</li>
@@ -197,10 +212,10 @@ public final class NetworkSecurityConfig {
                 // System certificate store, does not bypass static pins.
                 .addCertificatesEntryRef(
                         new CertificatesEntryRef(SystemCertificateSource.getInstance(), false));
-        final boolean cleartextTrafficPermitted = info.isSystemApp()
-                || info.isUpdatedSystemApp() ? info.targetSdkVersion < Build.VERSION_CODES.P
-                        && !info.isInstantApp() : false;
-        builder.setCleartextTrafficPermitted(cleartextTrafficPermitted);
+        final boolean restrict = restrictCleartextByDefault(info);
+        builder.setCleartextTrafficPermitted(info.targetSdkVersion < Build.VERSION_CODES.P
+                && !info.isInstantApp() && !restrict);
+        builder.mAllowLoopback = restrict;
         // Applications targeting N and above must opt in into trusting the user added certificate
         // store.
         if (info.targetSdkVersion <= Build.VERSION_CODES.M && !info.isPrivilegedApp()) {
@@ -221,6 +236,7 @@ public final class NetworkSecurityConfig {
         private boolean mCleartextTrafficPermitted = DEFAULT_CLEARTEXT_TRAFFIC_PERMITTED;
         private boolean mHstsEnforced = DEFAULT_HSTS_ENFORCED;
         private boolean mCleartextTrafficPermittedSet = false;
+        private boolean mAllowLoopback;
         private boolean mHstsEnforcedSet = false;
         private boolean mCertificateTransparencyVerificationRequired =
                 DEFAULT_CERTIFICATE_TRANSPARENCY_VERIFICATION_REQUIRED;
@@ -267,7 +283,14 @@ public final class NetworkSecurityConfig {
         public Builder setCleartextTrafficPermitted(boolean cleartextTrafficPermitted) {
             mCleartextTrafficPermitted = cleartextTrafficPermitted;
             mCleartextTrafficPermittedSet = true;
+            // An explicit manifest or XML setting also applies to loopback.
+            mAllowLoopback = false;
             return this;
+        }
+
+        private boolean allowLoopback() {
+            return mCleartextTrafficPermittedSet ? mAllowLoopback
+                    : mParentBuilder != null && mParentBuilder.allowLoopback();
         }
 
         private boolean getEffectiveCleartextTrafficPermitted() {
@@ -355,6 +378,7 @@ public final class NetworkSecurityConfig {
             List<CertificatesEntryRef> entryRefs = getEffectiveCertificatesEntryRefs();
             return new NetworkSecurityConfig(
                     cleartextPermitted,
+                    allowLoopback(),
                     hstsEnforced,
                     certificateTransparencyVerificationRequired,
                     pinSet,

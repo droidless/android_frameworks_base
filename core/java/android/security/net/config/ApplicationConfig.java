@@ -149,7 +149,7 @@ public final class ApplicationConfig {
      * to {@code hostname}.
      */
     public boolean isCleartextTrafficPermitted(String hostname) {
-        return getConfigForHostname(hostname).isCleartextTrafficPermitted();
+        return getConfigForHostname(hostname).isCleartextTrafficPermitted(hostname);
     }
 
     /**

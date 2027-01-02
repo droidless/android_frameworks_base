@@ -3579,6 +3579,9 @@ public class PackageParser {
             ai.flags |= ApplicationInfo.FLAG_LARGE_HEAP;
         }
 
+        if (sa.hasValue(com.android.internal.R.styleable.AndroidManifestApplication_usesCleartextTraffic)) {
+            ai.privateFlagsExt |= ApplicationInfo.PRIVATE_FLAG_EXT_EXPLICIT_CLEARTEXT_POLICY;
+        }
         if (sa.getBoolean(
                 com.android.internal.R.styleable.AndroidManifestApplication_usesCleartextTraffic,
                 owner.applicationInfo.targetSdkVersion < Build.VERSION_CODES.P)) {

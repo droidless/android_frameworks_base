@@ -238,6 +238,8 @@ public interface ParsingPackage {
 
     ParsingPackage setUseEmbeddedDex(boolean useEmbeddedDex);
 
+    ParsingPackage setExplicitCleartextPolicy(boolean value);
+
     ParsingPackage setCleartextTrafficAllowed(boolean usesCleartextTraffic);
 
     ParsingPackage setNonSdkApiRequested(boolean usesNonSdkApi);

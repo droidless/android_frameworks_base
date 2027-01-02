@@ -88,9 +88,14 @@ public class ManifestConfigSource implements ConfigSource {
         private final NetworkSecurityConfig mDefaultConfig;
 
         DefaultConfigSource(boolean usesCleartextTraffic, ApplicationInfo info) {
-            mDefaultConfig = NetworkSecurityConfig.getDefaultBuilder(info)
-                    .setCleartextTrafficPermitted(usesCleartextTraffic)
-                    .build();
+            NetworkSecurityConfig.Builder builder = NetworkSecurityConfig.getDefaultBuilder(info);
+            // The public flag conflates legacy target-SDK defaults with explicit opt-ins.
+            if (!NetworkSecurityConfig.restrictCleartextByDefault(info)
+                    || (info.privateFlagsExt
+                            & ApplicationInfo.PRIVATE_FLAG_EXT_EXPLICIT_CLEARTEXT_POLICY) != 0) {
+                builder.setCleartextTrafficPermitted(usesCleartextTraffic);
+            }
+            mDefaultConfig = builder.build();
         }
 
         @Override

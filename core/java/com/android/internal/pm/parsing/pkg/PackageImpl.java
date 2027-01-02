@@ -2525,6 +2525,11 @@ public class PackageImpl implements ParsedPackage, AndroidPackageInternal,
     }
 
     @Override
+    public PackageImpl setExplicitCleartextPolicy(boolean value) {
+        return setBoolean2(Booleans2.EXPLICIT_CLEARTEXT_POLICY, value);
+    }
+
+    @Override
     public PackageImpl setCleartextTrafficAllowed(boolean value) {
         return setBoolean(Booleans.USES_CLEARTEXT_TRAFFIC, value);
     }
@@ -3099,6 +3104,9 @@ public class PackageImpl implements ParsedPackage, AndroidPackageInternal,
         appInfo.flags = mBaseAppInfoFlags;
         appInfo.privateFlags = mBaseAppInfoPrivateFlags;
         appInfo.privateFlagsExt = mBaseAppInfoPrivateFlagsExt;
+        if (getBoolean2(Booleans2.EXPLICIT_CLEARTEXT_POLICY)) {
+            appInfo.privateFlagsExt |= ApplicationInfo.PRIVATE_FLAG_EXT_EXPLICIT_CLEARTEXT_POLICY;
+        }
         appInfo.nativeLibraryDir = nativeLibraryDir;
         appInfo.nativeLibraryRootDir = nativeLibraryRootDir;
         appInfo.nativeLibraryRootRequiresIsa = nativeLibraryRootRequiresIsa;
@@ -3800,11 +3808,13 @@ public class PackageImpl implements ParsedPackage, AndroidPackageInternal,
                 STUB,
                 APEX,
                 UPDATABLE_SYSTEM,
+                EXPLICIT_CLEARTEXT_POLICY,
         })
         public @interface Flags {}
 
         private static final long STUB = 1L;
         private static final long APEX = 1L << 1;
         private static final long UPDATABLE_SYSTEM = 1L << 2;
+        private static final long EXPLICIT_CLEARTEXT_POLICY = 1L << 3;
     }
 }
