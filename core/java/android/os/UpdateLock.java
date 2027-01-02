@@ -34,8 +34,10 @@ public class UpdateLock {
     private static IUpdateLock sService;
     private static void checkService() {
         if (sService == null) {
-            sService = IUpdateLock.Stub.asInterface(
-                    ServiceManager.getService(Context.UPDATE_LOCK_SERVICE));
+            sService = android.content.res.Resources.getSystem().getBoolean(
+                    com.android.internal.R.bool.config_droidless_enable_update_lock)
+                    ? IUpdateLock.Stub.asInterface(ServiceManager.getService(
+                            Context.UPDATE_LOCK_SERVICE)) : new IUpdateLock.Default();
         }
     }
 

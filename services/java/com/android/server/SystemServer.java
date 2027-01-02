@@ -1435,7 +1435,8 @@ public final class SystemServer implements Dumpable {
 
         // TODO(b/277600174): Start CpuMonitorService on all builds and not just on debuggable
         // builds once the Android JobScheduler starts using this service.
-        if (Build.IS_DEBUGGABLE || Build.IS_ENG) {
+        if ((Build.IS_DEBUGGABLE || Build.IS_ENG) && mSystemContext.getResources().getBoolean(
+                R.bool.config_droidless_enable_cpu_monitor)) {
           // Service for CPU monitor.
           t.traceBegin("CpuMonitorService");
           mSystemServiceManager.startService(CpuMonitorService.class);
@@ -2207,14 +2208,16 @@ public final class SystemServer implements Dumpable {
             }
             t.traceEnd();
 
-            t.traceBegin("StartVcnManagementService");
-            try {
-                vcnManagement = VcnManagementService.create(context);
-                ServiceManager.addService(Context.VCN_MANAGEMENT_SERVICE, vcnManagement);
-            } catch (Throwable e) {
-                reportWtf("starting VCN Management Service", e);
+            if (context.getResources().getBoolean(R.bool.config_droidless_enable_vcn)) {
+                t.traceBegin("StartVcnManagementService");
+                try {
+                    vcnManagement = VcnManagementService.create(context);
+                    ServiceManager.addService(Context.VCN_MANAGEMENT_SERVICE, vcnManagement);
+                } catch (Throwable e) {
+                    reportWtf("starting VCN Management Service", e);
+                }
+                t.traceEnd();
             }
-            t.traceEnd();
 
             if (mSystemContext.getResources().getBoolean(
                     R.bool.config_droidless_enable_system_update)) {
@@ -2228,14 +2231,17 @@ public final class SystemServer implements Dumpable {
                 t.traceEnd();
             }
 
-            t.traceBegin("StartUpdateLockService");
-            try {
-                ServiceManager.addService(Context.UPDATE_LOCK_SERVICE,
-                        new UpdateLockService(context));
-            } catch (Throwable e) {
-                reportWtf("starting UpdateLockService", e);
+            if (context.getResources().getBoolean(
+                    R.bool.config_droidless_enable_update_lock)) {
+                t.traceBegin("StartUpdateLockService");
+                try {
+                    ServiceManager.addService(Context.UPDATE_LOCK_SERVICE,
+                            new UpdateLockService(context));
+                } catch (Throwable e) {
+                    reportWtf("starting UpdateLockService", e);
+                }
+                t.traceEnd();
             }
-            t.traceEnd();
 
             t.traceBegin("StartNotificationManager");
             mSystemServiceManager.startService(NotificationManagerService.class);
@@ -2421,15 +2427,18 @@ public final class SystemServer implements Dumpable {
                 t.traceEnd();
             }
 
-            t.traceBegin("StartHardwarePropertiesManagerService");
-            try {
-                hardwarePropertiesService = new HardwarePropertiesManagerService(context);
-                ServiceManager.addService(Context.HARDWARE_PROPERTIES_SERVICE,
-                        hardwarePropertiesService);
-            } catch (Throwable e) {
-                Slog.e(TAG, "Failure starting HardwarePropertiesManagerService", e);
+            if (context.getResources().getBoolean(
+                    R.bool.config_droidless_enable_hardware_properties)) {
+                t.traceBegin("StartHardwarePropertiesManagerService");
+                try {
+                    hardwarePropertiesService = new HardwarePropertiesManagerService(context);
+                    ServiceManager.addService(Context.HARDWARE_PROPERTIES_SERVICE,
+                            hardwarePropertiesService);
+                } catch (Throwable e) {
+                    Slog.e(TAG, "Failure starting HardwarePropertiesManagerService", e);
+                }
+                t.traceEnd();
             }
-            t.traceEnd();
 
             if (!isWatch) {
                 t.traceBegin("StartTwilightService");
@@ -2507,15 +2516,19 @@ public final class SystemServer implements Dumpable {
                 t.traceEnd();
             }
 
-            t.traceBegin("RuntimeService");
-            try {
-                ServiceManager.addService("runtime", new RuntimeService(context));
-            } catch (Throwable e) {
-                reportWtf("starting RuntimeService", e);
+            if (context.getResources().getBoolean(
+                    R.bool.config_droidless_enable_runtime_diagnostics)) {
+                t.traceBegin("RuntimeService");
+                try {
+                    ServiceManager.addService("runtime", new RuntimeService(context));
+                } catch (Throwable e) {
+                    reportWtf("starting RuntimeService", e);
+                }
+                t.traceEnd();
             }
-            t.traceEnd();
 
-            if (!isWatch && !disableNetworkTime) {
+            if (!isWatch && !disableNetworkTime && context.getResources().getBoolean(
+                    R.bool.config_droidless_enable_network_time_update)) {
                 t.traceBegin("StartNetworkTimeUpdateService");
                 try {
                     networkTimeUpdater = new NetworkTimeUpdateService(context);
@@ -2640,7 +2653,9 @@ public final class SystemServer implements Dumpable {
                 t.traceEnd();
             }
 
-            if (mPackageManager.hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE)) {
+            if (mPackageManager.hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE)
+                    && context.getResources().getBoolean(
+                            R.bool.config_droidless_enable_media_resource_monitor)) {
                 t.traceBegin("StartMediaResourceMonitor");
                 mSystemServiceManager.startService(MediaResourceMonitorService.class);
                 t.traceEnd();

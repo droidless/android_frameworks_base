@@ -488,6 +488,21 @@ public final class SystemServiceRegistry {
                     return null;
                 }
 
+                if (!ctx.getResources().getBoolean(R.bool.config_droidless_enable_vcn)) {
+                    return new VcnManager(ctx, new IVcnManagementService.Default() {
+                        @Override public java.util.List<android.os.ParcelUuid>
+                                getConfiguredSubscriptionGroups(String pkg) {
+                            return java.util.Collections.emptyList();
+                        }
+
+                        @Override public android.net.vcn.VcnUnderlyingNetworkPolicy
+                                getUnderlyingNetworkPolicy(android.net.NetworkCapabilities caps,
+                                        android.net.LinkProperties links) {
+                            return new android.net.vcn.VcnUnderlyingNetworkPolicy(false,
+                                    new android.net.NetworkCapabilities(caps));
+                        }
+                    });
+                }
                 IBinder b = ServiceManager.getService(Context.VCN_MANAGEMENT_SERVICE);
                 IVcnManagementService service = IVcnManagementService.Stub.asInterface(b);
                 return new VcnManager(ctx, service);
@@ -1156,6 +1171,21 @@ public final class SystemServiceRegistry {
                 new CachedServiceFetcher<HardwarePropertiesManager>() {
             @Override
             public HardwarePropertiesManager createService(ContextImpl ctx) throws ServiceNotFoundException {
+                if (!ctx.getResources().getBoolean(R.bool.config_droidless_enable_hardware_properties)) {
+                    return new HardwarePropertiesManager(ctx, new IHardwarePropertiesManager.Default() {
+                        @Override public float[] getDeviceTemperatures(String pkg, int type, int src) {
+                            return new float[0];
+                        }
+
+                        @Override public android.os.CpuUsageInfo[] getCpuUsages(String pkg) {
+                            return new android.os.CpuUsageInfo[0];
+                        }
+
+                        @Override public float[] getFanSpeeds(String pkg) {
+                            return new float[0];
+                        }
+                    });
+                }
                 IBinder b = ServiceManager.getServiceOrThrow(Context.HARDWARE_PROPERTIES_SERVICE);
                 IHardwarePropertiesManager service =
                         IHardwarePropertiesManager.Stub.asInterface(b);

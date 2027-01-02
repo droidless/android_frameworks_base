@@ -48,8 +48,18 @@ public final class SystemLightsManager extends LightsManager {
      * @hide
      */
     public SystemLightsManager(@NonNull Context context) throws ServiceNotFoundException {
-        this(context, ILightsManager.Stub.asInterface(
-            ServiceManager.getServiceOrThrow(Context.LIGHTS_SERVICE)));
+        this(context, context.getResources().getBoolean(
+                com.android.internal.R.bool.config_droidless_enable_lights)
+                ? ILightsManager.Stub.asInterface(ServiceManager.getServiceOrThrow(
+                        Context.LIGHTS_SERVICE)) : new ILightsManager.Default() {
+                    @Override public List<Light> getLights() {
+                        return java.util.Collections.emptyList();
+                    }
+
+                    @Override public LightState getLightState(int id) {
+                        throw new IllegalArgumentException("No device lights");
+                    }
+                });
     }
 
     /**

@@ -499,7 +499,11 @@ public class LightsService extends SystemService {
     @Override
     public void onStart() {
         publishLocalService(LightsManager.class, mService);
-        publishBinderService(Context.LIGHTS_SERVICE, mManagerService);
+        // Keep the local display/backlight service even without the public endpoint.
+        if (getContext().getResources().getBoolean(
+                com.android.internal.R.bool.config_droidless_enable_lights)) {
+            publishBinderService(Context.LIGHTS_SERVICE, mManagerService);
+        }
     }
 
     @Override
