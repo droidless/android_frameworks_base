@@ -2219,6 +2219,7 @@ class DatabaseHelper extends SQLiteOpenHelper {
             loadProductDefaults(db, "global", R.array.droidless_global_defaults);
         }
         loadProductDefaults(db, "secure", R.array.droidless_secure_defaults);
+        loadProductDefaults(db, "system", R.array.droidless_system_defaults);
     }
 
     // Only seed missing keys in a new user database. Existing AOSP resources take precedence.

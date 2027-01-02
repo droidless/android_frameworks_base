@@ -344,4 +344,5 @@
     <!-- Additional first-boot defaults. Each entry is name=value. -->
     <string-array name="droidless_global_defaults" translatable="false" />
     <string-array name="droidless_secure_defaults" translatable="false" />
+    <string-array name="droidless_system_defaults" translatable="false" />
 </resources>
