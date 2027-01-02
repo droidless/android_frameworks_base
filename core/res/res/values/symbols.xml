@@ -5596,4 +5596,16 @@
   <java-symbol type="bool" name="config_droidless_enable_grammatical_inflection" />
   <java-symbol type="bool" name="config_droidless_enable_attestation_verification" />
   <java-symbol type="bool" name="config_droidless_enable_restrictions" />
+  <java-symbol type="bool" name="config_droidless_disallow_cleartext_by_default" />
+  <java-symbol type="bool" name="config_droidless_enable_network_time_update" />
+  <java-symbol type="bool" name="config_droidless_enable_vcn" />
+  <java-symbol type="bool" name="config_droidless_enable_lights" />
+  <java-symbol type="bool" name="config_droidless_enable_external_vibrator" />
+  <java-symbol type="bool" name="config_droidless_enable_cpu_monitor" />
+  <java-symbol type="bool" name="config_droidless_enable_runtime_diagnostics" />
+  <java-symbol type="bool" name="config_droidless_enable_update_lock" />
+  <java-symbol type="bool" name="config_droidless_enable_hardware_properties" />
+  <java-symbol type="bool" name="config_droidless_enable_dbinfo" />
+  <java-symbol type="bool" name="config_droidless_enable_cacheinfo" />
+  <java-symbol type="bool" name="config_droidless_enable_media_resource_monitor" />
 </resources>
