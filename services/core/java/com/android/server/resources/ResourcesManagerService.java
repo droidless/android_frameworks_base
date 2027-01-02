@@ -51,7 +51,10 @@ public class ResourcesManagerService extends SystemService {
      */
     public ResourcesManagerService(@NonNull Context context) {
         super(context);
-        publishBinderService(Context.RESOURCES_SERVICE, mService);
+        if (context.getResources().getBoolean(
+                com.android.internal.R.bool.config_droidless_enable_resources_dump)) {
+            publishBinderService(Context.RESOURCES_SERVICE, mService);
+        }
     }
 
     @Override

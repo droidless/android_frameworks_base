@@ -5607,5 +5607,9 @@
   <java-symbol type="bool" name="config_droidless_enable_hardware_properties" />
   <java-symbol type="bool" name="config_droidless_enable_dbinfo" />
   <java-symbol type="bool" name="config_droidless_enable_cacheinfo" />
+  <java-symbol type="bool" name="config_droidless_enable_gfxinfo" />
+  <java-symbol type="bool" name="config_droidless_enable_cpuinfo" />
+  <java-symbol type="bool" name="config_droidless_enable_system_server_dumper" />
+  <java-symbol type="bool" name="config_droidless_enable_resources_dump" />
   <java-symbol type="bool" name="config_droidless_enable_media_resource_monitor" />
 </resources>

@@ -7173,5 +7173,9 @@
     <bool name="config_droidless_enable_hardware_properties">true</bool>
     <bool name="config_droidless_enable_dbinfo">true</bool>
     <bool name="config_droidless_enable_cacheinfo">true</bool>
+    <bool name="config_droidless_enable_gfxinfo">true</bool>
+    <bool name="config_droidless_enable_cpuinfo">true</bool>
+    <bool name="config_droidless_enable_system_server_dumper">true</bool>
+    <bool name="config_droidless_enable_resources_dump">true</bool>
     <bool name="config_droidless_enable_media_resource_monitor">true</bool>
 </resources>

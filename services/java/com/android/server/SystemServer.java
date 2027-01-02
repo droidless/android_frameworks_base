@@ -881,7 +881,10 @@ public final class SystemServer implements Dumpable {
             ActivityThread.initializeMainlineModules();
 
             // Sets the dumper service
-            ServiceManager.addService("system_server_dumper", mDumper);
+            if (mSystemContext.getResources().getBoolean(
+                    R.bool.config_droidless_enable_system_server_dumper)) {
+                ServiceManager.addService("system_server_dumper", mDumper);
+            }
             mDumper.addDumpable(this);
 
             // Create the system service manager.

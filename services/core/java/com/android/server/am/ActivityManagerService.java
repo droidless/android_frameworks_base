@@ -2053,12 +2053,18 @@ public class ActivityManagerService extends IActivityManager.Stub
             ServiceManager.addService(ProcessStats.SERVICE_NAME, mProcessStats);
             ServiceManager.addService("meminfo", new MemBinder(this), /* allowIsolated= */ false,
                     DUMP_FLAG_PRIORITY_HIGH);
-            ServiceManager.addService("gfxinfo", new GraphicsBinder(this));
+            if (mContext.getResources().getBoolean(
+                    com.android.internal.R.bool.config_droidless_enable_gfxinfo)) {
+                ServiceManager.addService("gfxinfo", new GraphicsBinder(this));
+            }
             if (mContext.getResources().getBoolean(
                     com.android.internal.R.bool.config_droidless_enable_dbinfo)) {
                 ServiceManager.addService("dbinfo", new DbBinder(this));
             }
-            mAppProfiler.setCpuInfoService();
+            if (mContext.getResources().getBoolean(
+                    com.android.internal.R.bool.config_droidless_enable_cpuinfo)) {
+                mAppProfiler.setCpuInfoService();
+            }
             ServiceManager.addService("permission", new PermissionController(this));
             ServiceManager.addService("processinfo", new ProcessInfoService(this));
             if (mContext.getResources().getBoolean(
