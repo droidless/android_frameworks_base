@@ -1940,7 +1940,10 @@ public final class ProcessList {
 
             if (debuggableFlag) {
                 runtimeFlags |= Zygote.DEBUG_ENABLE_JDWP;
-                runtimeFlags |= Zygote.DEBUG_ENABLE_PTRACE;
+                if (!mService.mContext.getResources().getBoolean(
+                        com.android.internal.R.bool.config_droidless_restrict_native_debugging)) {
+                    runtimeFlags |= Zygote.DEBUG_ENABLE_PTRACE;
+                }
                 runtimeFlags |= Zygote.DEBUG_JAVA_DEBUGGABLE;
                 // Also turn on CheckJNI for debuggable apps. It's quite
                 // awkward to turn on otherwise.
@@ -1986,10 +1989,12 @@ public final class ProcessList {
             }
             if (mService.mNativeDebuggingApp != null
                     && mService.mNativeDebuggingApp.equals(app.processName)) {
-                // Enable all debug flags required by the native debugger.
-                runtimeFlags |= Zygote.DEBUG_ALWAYS_JIT;          // Don't interpret anything
-                runtimeFlags |= Zygote.DEBUG_GENERATE_DEBUG_INFO; // Generate debug info
-                runtimeFlags |= Zygote.DEBUG_NATIVE_DEBUGGABLE;   // Disbale optimizations
+                if (!mService.mContext.getResources().getBoolean(
+                        com.android.internal.R.bool.config_droidless_restrict_native_debugging)) {
+                    runtimeFlags |= Zygote.DEBUG_ALWAYS_JIT;
+                    runtimeFlags |= Zygote.DEBUG_GENERATE_DEBUG_INFO;
+                    runtimeFlags |= Zygote.DEBUG_NATIVE_DEBUGGABLE;
+                }
                 mService.mNativeDebuggingApp = null;
             }
 

@@ -2119,7 +2119,6 @@ public class SoundTrigger {
         }
     }
 
-    private static Object mServiceLock = new Object();
 
     /**
      * Translate an exception thrown from interaction with the underlying service to an error code.
@@ -2341,20 +2340,10 @@ public class SoundTrigger {
         }
     }
 
-    private static ISoundTriggerMiddlewareService getService() {
-        synchronized (mServiceLock) {
-            while (true) {
-                IBinder binder = null;
-                try {
-                    binder =
-                            ServiceManager.getServiceOrThrow(
-                                    Context.SOUND_TRIGGER_MIDDLEWARE_SERVICE);
-                    return ISoundTriggerMiddlewareService.Stub.asInterface(binder);
-                } catch (Exception e) {
-                    Log.e(TAG, "Failed to bind to soundtrigger service", e);
-                }
-            }
-        }
+    private static ISoundTriggerMiddlewareService getService()
+            throws ServiceManager.ServiceNotFoundException {
+        return ISoundTriggerMiddlewareService.Stub.asInterface(ServiceManager.getServiceOrThrow(
+                Context.SOUND_TRIGGER_MIDDLEWARE_SERVICE));
     }
 
     /**

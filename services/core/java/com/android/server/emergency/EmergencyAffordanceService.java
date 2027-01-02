@@ -127,7 +127,10 @@ public class EmergencyAffordanceService extends SystemService {
     @Override
     public void onStart() {
         if (DBG) Slog.i(TAG, "onStart");
-        publishBinderService(SERVICE_NAME, new BinderService());
+        if (getContext().getResources().getBoolean(
+                com.android.internal.R.bool.config_droidless_enable_emergency_affordance_dump)) {
+            publishBinderService(SERVICE_NAME, new BinderService());
+        }
     }
 
     @Override

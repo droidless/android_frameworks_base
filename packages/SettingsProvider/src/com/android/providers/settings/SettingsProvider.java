@@ -3588,6 +3588,16 @@ public class SettingsProvider extends ContentProvider {
                 ensureSettingsStateLocked(globalKey);
                 SettingsState globalSettings = mSettingsStates.get(globalKey);
                 migrateLegacySettingsLocked(globalSettings, database, TABLE_GLOBAL);
+                if (mSettingsCreationBuildId != null
+                        && getContext().getResources().getBoolean(com.android.internal.R.bool
+                                .config_droidless_auto_reboot_enabled)
+                        && globalSettings.getSettingLocked(
+                                Settings.Global.DROIDLESS_AUTO_REBOOT_TIMEOUT_MS).isNull()) {
+                    globalSettings.insertSettingLocked(Settings.Global.DROIDLESS_AUTO_REBOOT_TIMEOUT_MS,
+                            Integer.toString(getContext().getResources().getInteger(
+                                    com.android.internal.R.integer.config_droidless_auto_reboot_timeout_ms)),
+                            null, true, SettingsState.SYSTEM_PACKAGE_NAME);
+                }
                 // If this was just created
                 if (mSettingsCreationBuildId != null) {
                     globalSettings.insertSettingLocked(Settings.Global.DATABASE_CREATION_BUILDID,

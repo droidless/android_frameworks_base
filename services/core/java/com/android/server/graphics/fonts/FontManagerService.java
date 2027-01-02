@@ -160,7 +160,10 @@ public final class FontManagerService extends IFontManager.Stub {
                             return mService.getCurrentFontMap();
                         }
                     });
-            publishBinderService(Context.FONT_SERVICE, mService);
+            if (getContext().getResources().getBoolean(
+                    com.android.internal.R.bool.config_droidless_enable_font_update)) {
+                publishBinderService(Context.FONT_SERVICE, mService);
+            }
         }
 
         @Override

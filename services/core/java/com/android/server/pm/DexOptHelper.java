@@ -635,9 +635,9 @@ public final class DexOptHelper {
                     updatedPackages.add(pkgRes.getPackageName());
                 }
             }
-            if (!updatedPackages.isEmpty()) {
-                LocalServices.getService(PinnerService.class)
-                        .update(updatedPackages, false /* force */);
+            final PinnerService pinner = LocalServices.getService(PinnerService.class);
+            if (pinner != null && !updatedPackages.isEmpty()) {
+                pinner.update(updatedPackages, false /* force */);
             }
         }
     }

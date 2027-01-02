@@ -281,7 +281,10 @@ public class VibratorManagerService extends IVibratorManagerService.Stub {
             injector.addService(EXTERNAL_VIBRATOR_SERVICE, new ExternalVibratorService());
         }
         if (injector.isServiceDeclared(VIBRATOR_CONTROL_SERVICE)) {
-            injector.addService(VIBRATOR_CONTROL_SERVICE, mVibratorControlService);
+            if (mContext.getResources().getBoolean(
+                    com.android.internal.R.bool.config_droidless_enable_vibrator_control)) {
+                injector.addService(VIBRATOR_CONTROL_SERVICE, mVibratorControlService);
+            }
         }
 
     }

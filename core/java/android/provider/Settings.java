@@ -12730,6 +12730,10 @@ public final class Settings {
      * explicitly modify through the system UI or specialized APIs for those values.
      */
     public static final class Global extends NameValueTable {
+        /** Droidless lockscreen auto-reboot timeout; 0 disables. @hide */
+        public static final String DROIDLESS_AUTO_REBOOT_TIMEOUT_MS =
+                "droidless_auto_reboot_timeout_ms";
+
         // NOTE: If you add new settings here, be sure to add them to
         // com.android.providers.settings.SettingsProtoDumpUtil#dumpProtoGlobalSettingsLocked.
 

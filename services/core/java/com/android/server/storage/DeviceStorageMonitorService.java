@@ -324,7 +324,10 @@ public class DeviceStorageMonitorService extends SystemService {
                     NotificationManager.IMPORTANCE_HIGH));
         }
 
-        publishBinderService(SERVICE, mRemoteService);
+        if (getContext().getResources().getBoolean(
+                com.android.internal.R.bool.config_droidless_enable_device_storage_dump)) {
+            publishBinderService(SERVICE, mRemoteService);
+        }
         publishLocalService(DeviceStorageMonitorInternal.class, mLocalService);
 
         // Kick off pass to examine storage state

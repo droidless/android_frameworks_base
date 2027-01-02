@@ -117,7 +117,10 @@ public class AppBindingService extends Binder {
 
         @Override
         public void onStart() {
-            publishBinderService(Context.APP_BINDING_SERVICE, mService);
+            if (getContext().getResources().getBoolean(
+                    com.android.internal.R.bool.config_droidless_enable_app_binding_dump)) {
+                publishBinderService(Context.APP_BINDING_SERVICE, mService);
+            }
         }
 
         @Override

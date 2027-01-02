@@ -427,8 +427,21 @@ public final class SystemServiceRegistry {
                 new CachedServiceFetcher<FontManager>() {
             @Override
             public FontManager createService(ContextImpl ctx) throws ServiceNotFoundException {
-                IBinder b = ServiceManager.getServiceOrThrow(Context.FONT_SERVICE);
-                return FontManager.create(IFontManager.Stub.asInterface(b));
+                IFontManager service = IFontManager.Stub.asInterface(
+                        ServiceManager.getService(Context.FONT_SERVICE));
+                return FontManager.create(service != null ? service : new IFontManager.Default() {
+                    @Override
+                    public android.text.FontConfig getFontConfig() {
+                        return android.graphics.fonts.SystemFonts.getSystemPreinstalledFontConfig();
+                    }
+
+                    @Override
+                    public int updateFontFamily(
+                            java.util.List<android.graphics.fonts.FontUpdateRequest> requests,
+                            int baseVersion) {
+                        return FontManager.RESULT_ERROR_FONT_UPDATER_DISABLED;
+                    }
+                });
             }});
 
         registerService(Context.CLIPBOARD_SERVICE, ClipboardManager.class,
@@ -714,10 +727,15 @@ public final class SystemServiceRegistry {
                     @Override
                     public SecurityStateManager createService(ContextImpl ctx)
                             throws ServiceNotFoundException {
-                        IBinder b = ServiceManager.getServiceOrThrow(
-                                Context.SECURITY_STATE_SERVICE);
-                        ISecurityStateManager service = ISecurityStateManager.Stub.asInterface(b);
-                        return new SecurityStateManager(service);
+                        ISecurityStateManager service = ISecurityStateManager.Stub.asInterface(
+                                ServiceManager.getService(Context.SECURITY_STATE_SERVICE));
+                        return new SecurityStateManager(service != null ? service
+                                : new ISecurityStateManager.Default() {
+                                    @Override
+                                    public android.os.Bundle getGlobalSecurityState() {
+                                        return new android.os.Bundle();
+                                    }
+                                });
                     }});
 
         registerService(Context.SENSOR_SERVICE, SensorManager.class,
@@ -1562,9 +1580,10 @@ public final class SystemServiceRegistry {
                     @Override
                     public DataLoaderManager createService(ContextImpl ctx)
                             throws ServiceNotFoundException {
-                        IBinder b = ServiceManager.getServiceOrThrow(
-                                Context.DATA_LOADER_MANAGER_SERVICE);
-                        return new DataLoaderManager(IDataLoaderManager.Stub.asInterface(b));
+                        IDataLoaderManager service = IDataLoaderManager.Stub.asInterface(
+                                ServiceManager.getService(Context.DATA_LOADER_MANAGER_SERVICE));
+                        return new DataLoaderManager(service != null ? service
+                                : new IDataLoaderManager.Default());
                     }});
         registerService(Context.LIGHTS_SERVICE, LightsManager.class,
             new CachedServiceFetcher<LightsManager>() {

@@ -462,7 +462,6 @@ public final class SystemServer implements Dumpable {
     private PackageManager mPackageManager;
     private ContentResolver mContentResolver;
     private EntropyMixer mEntropyMixer;
-    private DataLoaderManagerService mDataLoaderManagerService;
     private long mIncrementalServiceHandle = 0;
 
     private boolean mFirstBoot;
@@ -1170,10 +1169,12 @@ public final class SystemServer implements Dumpable {
         t.traceEnd();
 
         // Data loader manager service needs to be started before package manager
-        t.traceBegin("StartDataLoaderManagerService");
-        mDataLoaderManagerService = mSystemServiceManager.startService(
-                DataLoaderManagerService.class);
-        t.traceEnd();
+        if (mSystemContext.getResources().getBoolean(
+                R.bool.config_droidless_enable_data_loader)) {
+            t.traceBegin("StartDataLoaderManagerService");
+            mSystemServiceManager.startService(DataLoaderManagerService.class);
+            t.traceEnd();
+        }
 
         // Incremental service needs to be started before package manager
         t.traceBegin("StartIncrementalService");
@@ -1645,9 +1646,12 @@ public final class SystemServer implements Dumpable {
             t.traceEnd();
 
             if (!disableCameraService) {
-                t.traceBegin("StartCameraServiceProxy");
-                mSystemServiceManager.startService(CameraServiceProxy.class);
-                t.traceEnd();
+                if (mSystemContext.getResources().getBoolean(
+                        R.bool.config_droidless_enable_camera_proxy)) {
+                    t.traceBegin("StartCameraServiceProxy");
+                    mSystemServiceManager.startService(CameraServiceProxy.class);
+                    t.traceEnd();
+                }
             }
 
             t.traceBegin("StartWindowManagerService");
@@ -1729,9 +1733,12 @@ public final class SystemServer implements Dumpable {
                 t.traceEnd();
             }
 
-            t.traceBegin("PinnerService");
-            mSystemServiceManager.startService(PinnerService.class);
-            t.traceEnd();
+            if (mSystemContext.getResources().getBoolean(
+                    R.bool.config_droidless_enable_pinner)) {
+                t.traceBegin("PinnerService");
+                mSystemServiceManager.startService(PinnerService.class);
+                t.traceEnd();
+            }
 
             if (Build.IS_DEBUGGABLE && ProfcollectForwardingService.enabled()) {
                 t.traceBegin("ProfcollectForwardingService");
@@ -2193,14 +2200,17 @@ public final class SystemServer implements Dumpable {
             networkPolicy.bindConnectivityManager();
             t.traceEnd();
 
-            t.traceBegin("StartSecurityStateManagerService");
-            try {
-                ServiceManager.addService(Context.SECURITY_STATE_SERVICE,
-                        new SecurityStateManagerService(context));
-            } catch (Throwable e) {
-                reportWtf("starting SecurityStateManagerService", e);
+            if (mSystemContext.getResources().getBoolean(
+                    R.bool.config_droidless_enable_security_state)) {
+                t.traceBegin("StartSecurityStateManagerService");
+                try {
+                    ServiceManager.addService(Context.SECURITY_STATE_SERVICE,
+                            new SecurityStateManagerService(context));
+                } catch (Throwable e) {
+                    reportWtf("starting SecurityStateManagerService", e);
+                }
+                t.traceEnd();
             }
-            t.traceEnd();
 
             t.traceBegin("StartVpnManagerService");
             try {
@@ -2290,13 +2300,16 @@ public final class SystemServer implements Dumpable {
             }
             t.traceEnd();
 
-            t.traceBegin("StartAltitudeService");
-            try {
-                mSystemServiceManager.startService(AltitudeService.Lifecycle.class);
-            } catch (Throwable e) {
-                reportWtf("starting AltitudeService service", e);
+            if (mSystemContext.getResources().getBoolean(
+                    R.bool.config_droidless_enable_altitude)) {
+                t.traceBegin("StartAltitudeService");
+                try {
+                    mSystemServiceManager.startService(AltitudeService.Lifecycle.class);
+                } catch (Throwable e) {
+                    reportWtf("starting AltitudeService service", e);
+                }
+                t.traceEnd();
             }
-            t.traceEnd();
 
             t.traceBegin("StartLocationTimeZoneManagerService");
             try {
@@ -2361,9 +2374,14 @@ public final class SystemServer implements Dumpable {
             }
             t.traceEnd();
 
-            t.traceBegin("StartSoundTriggerMiddlewareService");
-            mSystemServiceManager.startService(SoundTriggerMiddlewareService.Lifecycle.class);
-            t.traceEnd();
+            if (mSystemContext.getResources().getBoolean(
+                    R.bool.config_droidless_enable_soundtrigger_middleware)
+                    || mSystemContext.getResources().getBoolean(
+                            R.bool.config_droidless_enable_soundtrigger)) {
+                t.traceBegin("StartSoundTriggerMiddlewareService");
+                mSystemServiceManager.startService(SoundTriggerMiddlewareService.Lifecycle.class);
+                t.traceEnd();
+            }
 
             if (mPackageManager.hasSystemFeature(PackageManager.FEATURE_BROADCAST_RADIO)) {
                 t.traceBegin("StartBroadcastRadioService");
@@ -2881,10 +2899,13 @@ public final class SystemServer implements Dumpable {
         t.traceEnd();
 
         // Reboot Readiness
-        t.traceBegin("StartRebootReadinessManagerService");
-        mSystemServiceManager.startServiceFromJar(
-                REBOOT_READINESS_LIFECYCLE_CLASS, SCHEDULING_APEX_PATH);
-        t.traceEnd();
+        if (mSystemContext.getResources().getBoolean(
+                R.bool.config_droidless_enable_reboot_readiness)) {
+            t.traceBegin("StartRebootReadinessManagerService");
+            mSystemServiceManager.startServiceFromJar(
+                    REBOOT_READINESS_LIFECYCLE_CLASS, SCHEDULING_APEX_PATH);
+            t.traceEnd();
+        }
 
         // Statsd pulled atoms
         t.traceBegin("StartStatsPullAtomService");
@@ -2892,9 +2913,12 @@ public final class SystemServer implements Dumpable {
         t.traceEnd();
 
         // Log atoms to statsd from bootstrap processes.
-        t.traceBegin("StatsBootstrapAtomService");
-        mSystemServiceManager.startService(StatsBootstrapAtomService.Lifecycle.class);
-        t.traceEnd();
+        if (mSystemContext.getResources().getBoolean(
+                R.bool.config_droidless_enable_stats_bootstrap)) {
+            t.traceBegin("StatsBootstrapAtomService");
+            mSystemServiceManager.startService(StatsBootstrapAtomService.Lifecycle.class);
+            t.traceEnd();
+        }
 
         if (mSystemContext.getResources().getBoolean(
                 R.bool.config_droidless_enable_telemetry_services)) {
@@ -3197,6 +3221,10 @@ public final class SystemServer implements Dumpable {
             t.traceBegin("StartSensitiveContentProtectionManager");
             mSystemServiceManager.startService(SensitiveContentProtectionManagerService.class);
             t.traceEnd();
+        }
+
+        if (context.getResources().getBoolean(R.bool.config_droidless_auto_reboot_enabled)) {
+            mSystemServiceManager.startService(DroidlessAutoRebootService.class);
         }
 
         // These are needed to propagate to the runnable below.
